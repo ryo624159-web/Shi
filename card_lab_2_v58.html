@@ -1,0 +1,1387 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>カード研究室 2｜2048 Roguelike</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#152d43;font:14px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#10293d;color:#fff;padding:19px max(3vw,calc(50vw - 645px))}h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:17px}h3{font-size:14px;margin:14px 0 6px}small,p{color:#50677c;font-size:12px}header small{color:#91e6cd;font-weight:bold;letter-spacing:2px}b{color:#086658}.line,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.line{justify-content:space-between}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #cbd7e1;border-radius:8px;padding:7px 9px;min-width:0;max-width:100%}button,select,summary{cursor:pointer}button{font-weight:600}button:hover,select:hover{border-color:#117e70}button:disabled{opacity:.5;cursor:default}button.active,.primary{background:#087562;color:#fff;border-color:#087562}header button{background:#213e56;border-color:#42627b}main{max-width:1330px;margin:auto;padding:18px}section,details{border-radius:13px;background:white;margin-bottom:12px;padding:16px;border:1px solid #dce4eb}summary{font-weight:bold;font-size:15px}summary small{margin-left:8px;font-weight:400}summary::marker{color:#138678}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}.layout>*{min-width:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:10px 0}.two{grid-template-columns:repeat(2,minmax(0,1fr))}label{display:block;font-size:12px;color:#445c71;font-weight:600}label input,label select{display:block;width:100%;margin-top:4px;font-size:14px;color:#112b40;font-weight:400}.scroll{overflow:auto;max-height:475px;margin:10px 0}table{border-collapse:separate;border-spacing:0;font-size:13px;text-align:right;width:100%;white-space:nowrap}th,td{padding:6px;border-bottom:1px solid #e6ebef}th{position:sticky;top:0;background:#edf3f7;color:#37526b;z-index:1}td:first-child,th:first-child{text-align:left}tr:hover{background:#f4faf9}td select{padding:6px 2px;width:100%}.plan{display:grid;gap:8px;padding:10px;border-radius:10px;border-left:4px solid #da9a3a;background:#fffaef;margin-top:10px}.plan.blue{background:#eff7ff;border-color:#3681b3}.plan .grid{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}.plan input{width:70px}.plan select{font-size:13px;padding:6px 3px}.plan button{padding:3px 9px}.plan span{font-size:12px;font-weight:bold}.note{background:#e4f4ee;border-radius:8px;color:#135446;padding:10px;font-size:13px;margin:10px 0}.pill{display:inline-flex;align-items:center;gap:5px;background:#f1f5f7;padding:4px 7px;border-radius:6px;margin:3px}.pill input{width:auto;margin:0}.run{position:sticky;top:0;z-index:4;box-shadow:0 5px 18px #152e4410;padding:11px 16px}.run button{padding:8px 17px}progress{width:100%;accent-color:#108375;height:8px;display:block}#message{margin-top:5px;font-size:13px;overflow-wrap:anywhere}.kpi{background:#eef6f5;border-radius:9px;padding:10px}.kpi b{display:block;font-size:22px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}svg{width:100%;display:block}.board{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:300px;margin:10px auto;background:#cedbe2;padding:6px;border-radius:11px}.board div{display:grid;align-items:center;text-align:center;aspect-ratio:1;border-radius:6px;font-weight:700;overflow:hidden}.board input{text-align:center;width:100%;padding:8px 1px}.warn{color:#aa420b}#legacy{width:100%;height:84vh;border:0}#resultTable tr{cursor:pointer}.chosen{background:#dff4ed}.out{position:sticky;top:119px;align-self:start}#timeline{max-height:310px}#timeline tr{cursor:pointer}#timeline td:nth-child(2){white-space:normal;min-width:140px}#timeline td{vertical-align:top}hr{border:0;border-top:1px solid #dce4eb;margin:16px 0}#focusDesc{white-space:pre-line;overflow-wrap:anywhere}[hidden]{display:none!important}#orders select{width:19%;padding:6px 2px;font-size:12px}#orders{display:flex;gap:4px}#planList{max-height:550px;overflow:auto}#preset{max-width:100%}
+@media(max-width:940px){.layout{display:block}.out{position:static}.run{position:static}}@media(max-width:540px){main{padding:8px}section,details{padding:11px}.two{grid-template-columns:1fr}.kpi{padding:6px}.kpi b{font-size:17px}.plan .grid{gap:3px}.plan{padding:8px 5px}.plan select{font-size:12px}header button{font-size:12px}.run button{padding:7px 8px}#orders{flex-wrap:wrap}#orders select{width:31%}}
+</style>
+<header class="line"><div><small>2048 ROGUELIKE　/　V58</small><h1>カード研究室 2</h1></div><nav><button id="home" class="active">フロア別設定</button><button id="classic">単体比較・相性表</button></nav></header>
+<iframe hidden id="legacy" title="従来版のカード研究室"></iframe>
+<main id="main">
+<section class="line"><nav><select id="preset"><option>ランダム5枚・生命力強化優先</option><option>増殖とミイラを固定</option><option>奇数階の3択を固定</option><option>13Fで爆弾を取得</option><option>青スキルを順番に取得</option><option>報酬なし</option></select><button id="use">例を反映</button></nav><nav><button id="save">設定を書き出す</button><button id="open">読み込む</button><input type="file" hidden id="file" accept=".json"></nav></section>
+<section class="run"><div class="line"><nav><button id="one">1回試す</button><button id="go" class="primary">計測開始</button><button id="stop" hidden>中止</button></nav><nav><button id="pin">今の設定をAに保存</button><button id="restore" disabled>Aを復元</button><button id="compare" disabled>A/B比較</button></nav></div><small id="pinned" style="display:block;max-height:44px;overflow:auto"></small><div id="message" role="status">まず「1回試す」で各階の3択と取得履歴を確認できます。</div><progress id="meter" hidden></progress></section>
+<div class="layout"><div>
+<details open><summary>01　試行条件</summary>
+<div class="grid" id="numbers"></div>
+<div class="grid two">
+<label>操作AI<select id="ai"><option>初級・ランダム</option><option>中級・合体優先</option><option>上級・先読み</option><option>超上級・敵対応</option></select></label>
+<label>増殖の生成枚数<select id="spread"><option>最大3枚（v58）</option><option>全空きマス（実験版）</option></select></label></div>
+<p>ミイラは通常・自動合体を合わせて1ターン1枚。終了階に到達すると、そこで戦闘を終了します。</p></details>
+<details open><summary>02　報酬の選び方</summary>
+<div class="grid two"><label>奇数階・カードと使い切り<select id="odd"><option>新規5枚 → 強化のみ</option><option>強化 → 新規 → 使い切り</option><option>ランダム（使い切り含む）</option><option>指定優先 → 新規 → 強化 → 使い切り</option><option>使い切りのみ</option><option>スキップ</option></select></label>
+<label>偶数階・レベルアップ<select id="blue"><option>ランダム</option><option>指定優先・候補になければランダム</option><option>固定順で取得・繰り返し</option><option>スキップ</option></select></label></div>
+<div id="priorityBox"><h3>奇数階の優先順位</h3><div id="priorities" class="grid"></div></div>
+<div id="levelBox"><h3 id="ordertitle"></h3><div id="orders"></div><p>左から順に適用。空欄は飛ばします。固定順は2Fから数え、同じスキルを複数回指定できます。</p></div>
+<h3>よく使う除外設定</h3><nav><button id="noColor">色眼鏡を除外</button><button id="noOnce">使い切りを除外</button><button id="clearBan">除外解除</button></nav>
+<div id="banBox" style="margin-top:6px"></div><p>チェックしたスキルは3択に残りますが、自動選択では取得しません。階ごとの取得指定が最優先です。</p></details>
+<details open><summary>03　階ごとの3択と取得指定</summary>
+<p class="note">例　3Fの候補①に増殖を固定し、ほかの2枠は抽選にできます。「取得」も増殖にすれば必ず選びます。所持済みなら強化扱いです。</p>
+<nav><input type="number" id="at" min="2" max="150" value="3" style="width:78px" aria-label="階番号"><button id="add">指定階を追加</button><button id="nextOdd">次の奇数階</button><button id="nextEven">次の偶数階</button></nav>
+<div id="planList"></div>
+<p>青は偶数階、黄は奇数階。開始階の次から設定できます。空欄は通常抽選。出現不可の指定は履歴に記録します。満枠で新規取得する場合は交換するカードも指定してください。</p></details>
+<details><summary>04　初期カード・レベル・盤面</summary><h3>開始時に持つカード（上から順に付与）</h3><div id="load"></div><h3>初期レベル</h3><div id="lv" class="grid"></div><p>初期HPと攻撃力に、設定したレベル分の効果を加えます。</p>
+<h3>初期タイル</h3><label class="pill"><input id="custom" type="checkbox">盤面を固定する</label><div class="board" id="grid"></div><p>0または空欄は空きマス。タイルは2以上の2の累乗。固定しない場合は本体と同じ2枚で開始します。</p></details>
+<details><summary>使い方と検証条件</summary><p>「今の設定をAに保存」→ 条件を変更 →「A/B比較」で、現在の件数とシードを両方に使用。結果は計測時点の設定です。AとBで終了階を揃えてください。設定の書き出しにはAも含まれます。</p><p>階別の取得指定は空き候補に挿入します。強化済みのカードなど本体で出現できない場合は取得をスキップ。除外や満枠は候補抽選後に判定。使い切りより先に増殖が発動します。自動交換はしません。開始階を上げても過去の報酬は自動取得しません。</p><p>初級は有効手を無作為に選択。中級は合体数と値、上級は角・隣接ペアと次の一手、超上級はさらに敵の標的を評価。先読みは2の出現を上級1か所、超上級最大3か所で近似。操作時間は50ms刻み。初期シードとフロア別の抽選乱数は共通化しますが、行動や候補が変わるとその後の展開も変わります。</p><p>上部の「単体比較・相性表」は従来のv58検証画面で、独立した設定です。ダウンロード後はローカルで動作します。</p></details>
+</div>
+<div class="out"><section><div class="line"><h2>計測結果</h2><button id="csv" disabled>CSV保存</button></div>
+<div id="empty" class="note">初期設定は前回のランダム5枚と同じ選び方です。A/B比較では増殖の生成枚数や、特定の階で取るスキルだけを変えて比べられます。</div>
+<div id="result" hidden><p id="conditions" style="white-space:pre-line"></p><div id="kpis" class="grid kpis"></div><div class="scroll" id="stats"></div><p id="diff"></p><h3>各階への到達率</h3><div id="chart"></div>
+<div class="line"><h3>取得したスキル</h3><select id="view"></select></div><div id="usage" class="scroll" style="max-height:180px"></div></div></section>
+<section id="review" hidden><h2>プレイを再現</h2><div class="line"><nav><input id="index" type="number" value="1" min="1" style="width:84px" aria-label="試行番号"><button id="replay">履歴を見る</button><button id="best">最高階</button><button id="worst">最低階</button></nav><button id="logCsv">履歴CSV</button></div>
+<p id="info"></p><div class="scroll" id="timeline"></div><div id="focusDesc"></div><div class="board" id="snapshot"></div><p>行を選ぶと報酬処理直後の盤面を表示。＋は強化。開始・終了行はその時点の状態です。</p></section>
+</div></div></main>
+<script type="text/plain" id="engine">const upgrades={
+sacrifice:['さらなる生贄はあなたを不死にする','A further sacrifice grants immortality.','致死ダメージ時に基礎攻撃力が2倍。手詰まり時はこのカードを消費し、盤面・ウロボロス・コンボを初期化して復活。次回は通常版。','Double base ATK on lethal damage. When stuck, consume this card to reset the board, Ouroboros and combo. It returns unenhanced.'],
+berserker:['痛みが闘争心を掻き立てる','Pain fuels the fight.','受けたダメージを基礎攻撃力に加算。HP75%以下の与ダメージが3倍に。','Add damage taken to base ATK. Damage at 75% HP or less rises to 3×.'],
+chainCannon:['連鎖、連鎖、連鎖','Chain, chain, chain.','追加攻撃の回数が合体数と同じになる。','Gain one extra attack per merge.'],
+overreaction:['破壊的反応を観測','Destructive reaction detected.','発動時の与ダメージが10倍に。','Damage rises to 10× on activation.'],
+multiplication:['世界を数字で埋め尽くせ','Fill the world with numbers.','増殖前に最小値のタイルをすべて2倍にする。','Double all minimum-value tiles before copying them.'],
+dependence:['もっと……もっと！','More… more!','発動時に基礎攻撃力がさらに1%上昇。コンボ受付時間の減少量が半減。','Gain another 1% base ATK per trigger. Halve the combo timer penalty.'],
+embryo:['膨れ上がった細胞はあなたの傷をも治す','Swelling cells mend your wounds.','発動時にコンボ数×コンボ倍率分のHPを回復。','Heal for combo count × combo multiplier on activation.'],
+blessing:['あいつにも同じ痛みを','Let them feel it too.','毎ターンの自傷が最大HPの4%に増加。敵も毎ターン最大HPの2%を失う。','Self-damage rises to 4% of max HP per turn. Enemies lose 2% of their max HP each turn.'],
+backwater:['もっと追い込め','Push me further.','戦闘開始時のHPが10%に。敵から受けるダメージを通常の30%に軽減。','Start battles at 10% HP. Take 30% of normal enemy damage.'],
+emperor:['朕が国家なり','I am the state.','最大値と同じタイルでも発動。対象を1枚作るごとに盤面の合計値を基礎攻撃力に加算。','Matching the maximum also triggers the effect. Add the board total to base ATK per qualifying tile.'],
+grudge:['募る','It festers.','受けたダメージを基礎攻撃力に加算。','Add damage taken to base ATK.'],
+hunger:['飢餓の民よ','O starving masses.','与ダメージの倍率が空きマスの数×0.4になる。','Damage multiplier becomes the number of empty spaces × 0.4.'],
+mummy:['ミイラ取り','Into the tomb.','移動後、同じ数字のタイルを1組自動で合体させ、通常の合体と同じくタイルを1枚生成する。追加攻撃は発生しない。','After moving, automatically merge one matching pair and spawn a tile as for a normal merge. No extra attack.'],
+greed:['持ち得ないものが欲しいのだ','I want what I cannot have.','発動時にもう1枚消し、コンボ倍率をさらに1.03倍にする。','Consume one more tile per trigger for an additional 1.03× combo multiplier.'],
+accumulation:['溜めて溜めて放つ','Charge, charge, release.','攻撃せずに移動するたび、次の攻撃が2倍、3倍、4倍…と強くなる。','Each consecutive move without attacking boosts the next attack to 2×, 3×, 4× and so on.'],
+gambler:['俺の魂を賭けよう','I wager my soul.','抽選倍率をそれぞれ2乗し、0.01倍・0.25倍・1倍・4倍・9倍に変更。','Square each multiplier. Possible rolls become 0.01×, 0.25×, 1×, 4× and 9×.'],
+colored:['苦行の果てにあなたは大いなる力を手に入れた','From hardship comes great power.','被ダメージの固定を解除。与ダメージが常に10倍に。','Remove the fixed incoming damage effect. Always deal 10× damage.'],
+extraction:['抽出中……','Extracting…','タイルが出現するターンの与ダメージが1.5倍に。','Deal 1.5× damage on tile-spawn turns.'],
+hero:['勇ましく、美しい','Brave and beautiful.','毎ターン、基礎攻撃力が1%上昇。','Gain 1% base ATK each turn.']
+};
+const enemies=[
+ {name:'ゴブリン',type:'goblin'},
+ {name:'スライム',type:'slime'},
+ {name:'オーガ',type:'ogre'},
+ {name:'ゴーレム',type:'golem'},
+ {name:'ハンター',type:'hunter'},
+ {name:'魔術師',type:'mage'}
+];
+function encounter(n){
+ const last=Math.min(Math.floor(n/10),enemies.length-1);
+ const offset=n-last*10;
+ return {foe:enemies[(last+offset)%(last+1)],debut:last>0&&offset===0};
+}
+
+const defs=[
+['生贄','致死ダメージを受けたとき、盤面の最大値のタイルを1つを生贄にして復活。','sacrifice','card'],
+['マジシャン','コンボ倍率2倍。コンボ受付時間60%減少。','magician','repeat'],
+['狂戦士','HPが75%以下なら与ダメージ2倍。','berserker','card'],
+['連鎖砲','同時に3合体で攻撃を追加1回、5合体でさらに追加1回攻撃。','chainCannon','card'],
+['過剰反応','そのターン生まれた数字に前ターンの最大値以上があればダメージ3倍。','overreaction','card'],
+['増殖','スキル選択後（スキップ時も含む）、その時点の最小タイルを空きマスに最大3枚生成。','multiplication','card'],
+['依存','コンボ中、毎ターン基礎攻撃力+6。コンボ受付時間微減。','dependence','card'],
+['胚','1ターンの合体数だけコンボ増加。スキルが発動するたびコンボ受付時間増加。','embryo','card'],
+['呪福','毎ターン基礎攻撃力を6%上昇し、その度に最大体力の2%のダメージを受ける。','blessing','card'],
+['背水','戦闘開始時、HPを半分にする。与えるダメージを最大HP÷現在HP÷2倍する。','backwater','card'],
+['帝王','盤面の最大値を基礎攻撃力に加算する。','emperor','card'],
+['恨み','ダメージを受けるたび基礎攻撃力1%上昇。','grudge','card'],
+['空腹','与えるダメージを空きマスの数×0.25倍にする。','hunger','card'],
+['ミイラ','与えるダメージ2倍。合体したときにしかタイルが生成されなくなる。合体できないターンは盤面の最小タイルを生成。','mummy','card'],
+['強欲','習得時の最大タイルを超えたタイルを消し、コンボ倍率を1.03倍する。','greed','card'],
+['蓄積','攻撃しなかったターン、基礎攻撃力1%上昇。','accumulation','card'],
+['ギャンブラー','与えるダメージを0.1倍から3倍にする。コンボが多いほど高い倍率が出やすくなる','gambler','card'],
+['色眼鏡','敵から受けるダメージを常に最大HPの二分の一にする（切り上げ）。','colored','card'],
+['色欲','ランダムなタイルを3つ選んで2倍にし、その後、盤面のタイルからランダムに1つ消す。','lust','repeat'],
+['抽出','通常のタイル生成は2回に1回になるが、出るタイルの値が4倍になる。強欲の基準値も4倍。','extraction','card'],
+['ウロボロス','現在の最大と最小のタイルを全破壊。以後、破壊した最小以下のタイルは出現しない。','ouroboros','repeat'],
+['キノコ','現在の最小のタイルを全て2倍。','mushroom','repeat'],
+['悪魔の契約','盤面にある全てのタイルを2倍にし、青色のレベルアップスキルを1つLv0にする。','devil','repeat'],
+['混沌','次の戦闘のみ、新タイルは盤面のタイルのどれかになり、毎ターン2個出現＋1個消滅。','chaos','repeat'],
+['弱者','最大HPを半分にし、減った最大HPの半分を基礎攻撃力に加える。','weakling','repeat'],
+['錬金術師','取得時、最小値を全て消し、消した合計を基礎攻撃力へ加算する。','alchemist','repeat'],
+['反転','取得時、盤面の最大値と最小値を入れ替える。','reversal','repeat'],
+['暴食','取得時、最大のタイルを1つ消し、その値の1.2倍を基礎攻撃力へ加える。','gluttony','repeat'],
+['死神','敵HPが半分、敵の攻撃力を2倍になる。','reaper','repeat'],
+['爆弾','取得時、最大のタイルだけ残して消滅。消した分の合計の2倍を基礎攻撃力に加算する。','bomb','repeat'],
+['勇者','被ダメージ1.3倍。毎ターンコンボ倍率+0.01。','hero','card'],
+['洗浄','最小タイルをランダムで2つ破壊し、破壊した数字の合計をコンボ数に追加する。','cleanse','repeat'],
+['再生','Lv1で毎ターン2回復。Lvごとに回復量2倍。','regen','level'],
+['生命力強化','最大HPを1.6倍して10を加え、上から2桁を残して切り上げる。','maxHp','level'],
+['コンボ延長','Lvごとにコンボ受付時間大幅増加','comboTime','level'],
+['基礎強化','現在の基礎攻撃力を1.2倍。','baseUp','level'],
+['コンボ強化','コンボ倍率の上昇量+0.03。','comboUp','level'],
+['憤怒','現在のコンボ倍率の半分を基礎攻撃力に掛ける。コンボ受付時間・コンボ倍率・コンボ数を初期値に戻す。','anger','repeat']
+];
+const cards=defs.filter(d=>d[3]==='card').map(([name,desc,id])=>({name,desc,id,plus:upgrades[id][2]}));
+const nothing=()=>{},wisps=nothing,soft=nothing,queueTileEffect=nothing,queueBoardDiff=nothing,sacrificeFx=nothing,rebirth=nothing,noise=nothing,greedyLights=nothing,render=nothing,setLog=nothing,best=nothing,showTravel=nothing,collectTravel=nothing,ensureAudio=nothing,startTimer=nothing,comboVisual=nothing,ascend=nothing,bubble=nothing,curseFlash=nothing,gamblerFlash=nothing,playGamblerBadSound=nothing,playComboSound=nothing,gamblerJackpotVisual=nothing,playGamblerJackpotSound=nothing,playHitSound=nothing,whoosh=nothing,enemyDefeatVisual=nothing,playEnemyDefeatSound=nothing,shake=nothing,playPlayerHitSound=nothing,clearInterval=nothing,setTimeout=nothing,fmt=String,fmtDamage=String,$=nothingNode,currentLang='ja',playing=false;
+function nothingNode(){return {}}
+function simulate(cfg,trace,seed){
+let z=seed^987654321; function blueRand(){z=(Math.imul(z,1664525)+1013904223)>>>0;return z/4294967296}
+let now=1,ended='',turns=0,hits=0,dmg=0,combos=0;
+const Date={now:()=>now};
+function rand(){seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}
+function gameOver(){ended=playerHp<=0?'hp':'board'}
+const unlocked=new Set();
+const up=id=>unlocked.has(id)&&owned(id);
+let offers=null,charge=0,spreadPending=false,armed=false;
+const pick=a=>a[Math.floor(rand()*a.length)];
+const indices=pred=>board.map((v,i)=>pred(v)?i:-1).filter(i=>i>=0);
+function crown(created,oldMax){
+ best('tile',Math.max(0,...created));
+ if(!up('emperor'))return;
+ const n=created.filter(v=>v>0&&v>=oldMax).length;
+ if(!n)return;
+ const bonus=n*board.reduce((a,v)=>a+v,0);
+ emperorBonus+=bonus;baseAttack+=bonus;
+ wisps($('atk').parentElement,'#ffe798');
+ wisps($('board'),'#ffe798');
+ soft(660,.22);
+}
+function autoPair(){
+ const vals=[...new Set(board.filter(v=>v&&board.indexOf(v)!==board.lastIndexOf(v)))];
+ if(!vals.length)return;
+ const v=pick(vals),ids=indices(x=>x===v),a=pick(ids),b=pick(ids.filter(i=>i!==a)),mx=Math.max(...board);
+ board[a]=0;board[b]*=2;turnNewTiles.push({i:b,v:board[b]});
+ queueTileEffect([b],'up');crown([board[b]],mx);soft(190,.1);return true;
+}
+function spread(){
+ if(!spreadPending)return;
+ spreadPending=false;
+ if(!skills.multiplication||!board.some(Boolean))return;
+ const before=board.slice(),min=Math.min(...board.filter(Boolean));
+ const ids=indices(v=>v===min),free=indices(v=>!v);
+ const enhanced=up('multiplication');
+ if(enhanced)ids.forEach(i=>board[i]*=2);
+ const value=min*(enhanced?2:1)*(skills.extraction?4:1);
+ if(value>minSpawnValue)for(let k=0;free.length&&(full||k<3);k++){
+   const i=free.splice(Math.floor(rand()*free.length),1)[0];board[i]=value;
+ }
+ turnNewTiles=[];recordRaised(before);queueBoardDiff(before,board);
+ crown(turnNewTiles.map(t=>t.v),Math.max(...before));processEmperor();triggerGreed();ensureBoardNotEmpty();soft(494,.13);
+}
+function hurt(d,enemyHit){
+ if(d<=0)return;
+ playerHp=Math.max(0,playerHp-d);
+ if(enemyHit&&skills.grudge)baseAttack*=1.01;
+ baseAttack+=d*(Number(up('berserker'))+Number(up('grudge')));
+ if(playerHp>0||!skills.sacrifice)return;
+ const v=board.filter(Boolean);
+ if(up('sacrifice'))baseAttack*=2;
+ if(v.length<3)return;
+ const m=Math.max(...v),i=board.indexOf(m);
+ if(up('sacrifice'))sacrificeFx(i);
+ board[i]=0;playerHp=Math.min(maxHp,m);
+ setLog('生贄！ '+fmt(m)+'を犠牲に復活！','Sacrifice! Revived by sacrificing '+fmt(m)+'!');
+}
+function rescue(){
+ if(!up('sacrifice')||playerHp<=0||canMoves())return false;
+ combo=0;deadline=0;frozenRemaining=0;clearInterval(timerId);timerId=null;
+ lost.push(floor);skills.sacrifice=false;unlocked.delete('sacrifice');
+ board=empty();skills.ouroboros=0;minSpawnValue=0;greedUroborosUsed=false;
+ mageTarget=hunterTarget=-1;pendingTileEffects=[];turnNewTiles=[];
+ spawnTileAt(0);spawnTileAt(15);previousMax=Math.max(...board);
+ rebirth();setLog('生贄を消費し、盤面を再生。コンボをリセット！','Sacrifice consumed. Board restored and combo reset.');
+ return true;
+}
+function prime(){
+ armed=up('extraction')&&(skills.chaos||skills.mummy||spawnCount%2===0);
+ if(armed)noise(.045,3100,.095);
+}
+const S=4;
+const initialHp=50;
+let board=[],playerHp=initialHp,maxHp=initialHp,floor=1,score=0,enemy=null,baseAttack=5,combo=0,heroBonus=0,greedMultiplier=1,embryoTimeBonus=0,deadline=0,timerId=null,canMove=false,touch=null,previousMax=0,minSpawnValue=0,audioCtx=null,enemyTurn=0,mageTarget=-1,hunterTarget=-1,emperorBonus=0,freezeStarted=0,spawnCount=0,paused=false,greedRecord=0,turnNewTiles=[],greedUroborosUsed=false,pendingTileEffects=[];
+
+let skills={regen:0,maxHp:0,comboTime:0,baseUp:0,comboUp:0,sacrifice:false,magician:false,ouroboros:false,mushroom:false,devil:false,chaos:false,weakling:false,berserker:false,chainCannon:false,overreaction:false,multiplication:false,dependence:false,embryo:false,blessing:false,backwater:false,emperor:false,grudge:false,hunger:false,mummy:false,greed:false,lust:false,accumulation:0,alchemist:0,reversal:0,gluttony:0,reaper:0,gambler:0,bomb:0,anger:0};
+
+let hpWithoutVitality=initialHp,levelBaseUpFactor=1,frozenRemaining=0,angerComboMode=false;
+function level(id){return typeof skills[id]==='number'?skills[id]:(skills[id]?1:0)}
+function owned(id){return level(id)>0}
+function empty(){return Array(16).fill(0)}
+
+function spawnCandidates(){
+  // ここでは「実際に盤面へ出る値」を候補として返す。
+  // 抽出による×4を先に適用してから、ウロボロスの生成下限を判定する。
+  let boardValues=[...new Set(board.filter(Boolean))]
+    .map(v=>skills.extraction?v*4:v)
+    .filter(v=>v>minSpawnValue);
+  if(skills.chaos&&boardValues.length)return boardValues;
+
+  let normalBase=[2,2,2,2,2,2,2,2,2,4];
+  let normal=normalBase
+    .map(v=>skills.extraction?v*4:v)
+    .filter(v=>v>minSpawnValue);
+
+  if(normal.length)return normal;
+  if(skills.ouroboros&&minSpawnValue>0)return [minSpawnValue*2];
+  return normal
+}
+
+function spawnTileAt(i){
+  if(i<0||i>=16||board[i])return false;
+  let c=spawnCandidates();
+  if(!c.length)return false;
+  let v=c[Math.floor(rand()*c.length)];
+  if(v<=minSpawnValue)return false;
+  const mx=Math.max(...board);board[i]=v;crown([v],mx);
+  turnNewTiles.push({i,v});
+  return true
+}
+
+function addRandom(){
+  let chaos=!!skills.chaos;
+  let n=chaos?2:1;
+  for(let z=0;z<n;z++){
+    spawnCount++;
+    if(!chaos&&skills.extraction&&spawnCount%2===0)continue;
+    let e=board.map((v,i)=>v?-1:i).filter(i=>i>=0);
+    if(!e.length)continue;
+    let i=e[Math.floor(rand()*e.length)];
+    spawnTileAt(i)
+  }
+}
+
+function canMerge(){
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+    let i=r*4+c;
+    if(!board[i])continue;
+    if(c<3&&board[i]===board[i+1])return true;
+    if(r<3&&board[i]===board[i+4])return true
+  }
+  return false
+}
+
+function addMummyMergeTile(){
+  let e=board.map((v,i)=>v?-1:i).filter(i=>i>=0);
+  if(!e.length)return false;
+  let i=e[Math.floor(rand()*e.length)];
+  return spawnTileAt(i)
+}
+
+function spawnMummyMinTile(){
+  let vals=board.filter(Boolean),e=board.map((v,i)=>v?-1:i).filter(i=>i>=0);
+  if(!vals.length||!e.length)return false;
+  let v=Math.min(...vals);
+  if(v<=minSpawnValue)return false;
+  let i=e[Math.floor(rand()*e.length)];
+  const oldMax=Math.max(...board);board[i]=v;crown([v],oldMax);
+  turnNewTiles.push({i,v,mummy:true,noExtraction:true});
+  return true
+}
+
+function removeRandom(){
+  let e=board.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  if(e.length)board[e[Math.floor(rand()*e.length)]]=0
+}
+
+function ensureBoardNotEmpty(){
+  if(board.some(v=>v))return false;
+  let i=Math.floor(rand()*16);
+  if(!spawnTileAt(i)){
+    let fallback=minSpawnValue>0?minSpawnValue*2:2;
+    board[i]=fallback;
+    turnNewTiles.push({i,v:fallback})
+  }
+  return true
+}
+
+function processEmperor(){
+  if(!skills.emperor||up('emperor'))return 0;
+  let vals=board.filter(Boolean),mx=vals.length?Math.max(...vals):0;
+  if(mx>previousMax){
+    baseAttack+=mx;
+    emperorBonus+=mx;
+    previousMax=mx;
+    return mx
+  }
+  return 0
+}
+
+function recordRaised(before){
+  for(let i=0;i<16;i++){
+    let b=before[i]||0,v=board[i]||0;
+    if(v>b)turnNewTiles.push({i,v,raised:true})
+  }
+}
+
+function triggerGreed(){
+  if(!skills.greed)return 0;
+  let removed=0,removedValues=[],seen=new Set();
+  for(let x of turnNewTiles){
+    if(seen.has(x.i))continue;
+    let v=board[x.i]||0;
+    if(!x.greedSafe&&x.v>greedRecord&&v>greedRecord){
+      board[x.i]=0;
+      removed++;
+      removedValues.push(v);
+      seen.add(x.i)
+    }
+  }
+  if(removed&&up('greed')){
+    const targets=indices(Boolean);
+    const count=Math.min(removed,targets.length);
+    for(let j=0;j<count;j++){
+      const i=targets.splice(Math.floor(rand()*targets.length),1)[0];
+      seen.add(i);board[i]=0;removed++;
+    }
+    seen.forEach(greedyLights);soft(880,.12);
+  }
+  if(removed){
+    greedMultiplier*=Math.pow(1.03,removed);
+    setLog(`強欲！基準値${fmt(greedRecord)}を超えた増加タイルを${removed}個消去、コンボ倍率×${Math.pow(1.03,removed).toFixed(2)}`,`Greed! Removed ${removed} boosted tile${removed===1?'':'s'} above threshold ${fmt(greedRecord)}. Combo ×${Math.pow(1.03,removed).toFixed(2)}`);
+    render()
+  }
+  return removed
+}
+
+function reducedTile(v,divisor){
+ const result=Math.floor(v/divisor);
+ return result>minSpawnValue&&result>=(skills.extraction?8:2)?result:0;
+}
+function spawnEnemy(){
+  let {foe:t,debut}=encounter(floor),
+      hp=floor===1?1000:Math.round(enemy.maxHp*(floor>100?floor/50:1.4)),
+      atk=3;
+
+  if(skills.backwater)playerHp=up('backwater')?Math.max(1,maxHp/10):maxHp/2;
+
+  for(let f=2;f<=floor;f++){
+    if(f<=100){
+      if(f%10===1)atk=Math.round(atk*1.5);
+      if(f%50===0)atk*=f/5;
+      else atk+=1
+    }else{
+      atk*=1.2;
+      if(f%10===0)atk*=1.7;
+    }
+  }
+
+  if(t.type==='ogre')atk*=1.5;
+  enemy={name:t.name,hp,maxHp:hp,atk,type:t.type,debut};
+
+  if(skills.reaper)enemy.atk*=Math.pow(2,level('reaper'));
+
+  enemyTurn=0;
+
+}
+
+function timeLimit(){
+  let t=1900+skills.comboTime*300-Math.max(0,combo-1)*240-(up('dependence')?5:skills.dependence*10)-skills.gambler*30;
+  if(skills.magician)t*=.4;
+  t+=embryoTimeBonus;
+  return Math.max(0.01,t)
+}
+
+function mult(){
+  let comboGain=angerComboMode?.03:(.08+skills.comboUp*.03);
+  let m=(1+Math.max(0,combo-1)*comboGain+heroBonus)*greedMultiplier;
+  if(skills.magician)m*=2;
+  return m
+}
+
+function slide(a,rev){
+  const travel=[],index=i=>rev?3-i:i;
+  const occupied=a.map((v,i)=>index(i)).filter(i=>a[i]);
+  let x=rev?[...a].reverse():[...a],c=x.filter(Boolean),r=[],g=[],m=[];
+  for(let i=0;i<c.length;i++){
+    const to=index(r.length);
+    travel.push({from:occupied[i],to});
+    if(i+1<c.length&&c[i]===c[i+1]){
+      travel.push({from:occupied[i+1],to});
+      r.push(c[i]*2);
+      g.push(c[i]*2);
+      m.push(r.length-1);
+      i++
+    }else r.push(c[i])
+  }
+  while(r.length<4)r.push(0);
+  if(rev)m=m.map(i=>3-i);
+  return {v:rev?r.reverse():r,g,m,travel}
+}
+
+function move(dir){
+  if(!canMove||paused)return;
+  ensureAudio();
+
+  let before=board.slice(),g=[],paths=[];
+  function paintMove(){render();showTravel($('board'),paths,before)}
+  turnNewTiles=[];
+
+  for(let l=0;l<4;l++){
+    let idx=[];
+    for(let k=0;k<4;k++)idx.push((dir==='left'||dir==='right')?l*4+k:k*4+l);
+    let r=slide(idx.map(i=>board[i]),dir==='right'||dir==='down');
+    collectTravel(paths,idx,r);
+    idx.forEach((i,k)=>board[i]=r.v[k]);
+    r.m.forEach(k=>{if(r.v[k])turnNewTiles.push({i:idx[k],v:r.v[k]})});
+    g.push(...r.g)
+  }
+
+  if(board.every((v,i)=>v===before[i]))return;
+  const merges=turnNewTiles.slice();
+  best('tile',Math.max(...board));
+  crown(g,Math.max(...before));
+  const autoMerged=up('mummy') && autoPair();
+  recordRaised(before);
+
+  if(mageTarget>=0){
+    let i=mageTarget;
+    if(board[i]!==0){
+      let next=reducedTile(board[i],2);
+      if(next){
+        board[i]=next;
+        queueTileEffect([i],'down'); queueTileEffect([i],'mage');
+        setLog('魔術師が指定したマスを半分にした！','The Mage halved the selected tile!')
+      }else{
+        board[i]=0;queueTileEffect([i],'mage');
+        setLog('魔術師の攻撃でタイルが消滅！','The Mage destroyed the tile!')
+      }
+      mageTarget=-1
+    }else mageTarget=-1
+  }
+
+  previousMax=Math.max(...before);
+
+  if(skills.chaos)removeRandom();
+
+  if(g.length){
+    if(skills.embryo){
+      embryoTimeBonus+=50;
+      combo+=g.length;
+      if(up('embryo'))merges.forEach(t=>ascend(t.i,t.v));
+    }else combo++;
+    deadline=Date.now()+timeLimit();
+    frozenRemaining=0;
+    startTimer();
+    comboVisual(combo);
+
+    if(skills.dependence&&combo>=2){baseAttack+=6;if(up('dependence'))baseAttack*=1.01}
+    if(up('embryo'))playerHp=Math.min(maxHp,playerHp+combo*mult());
+    processEmperor();
+
+    let sum=board.reduce((a,v)=>a+v,0),
+        h=skills.hunger?board.filter(v=>v===0).length*(up('hunger') ? 0.4 : 0.25):1,
+        damage=Math.floor(baseAttack*sum*mult()*h);
+
+    if(enemy.type==='golem'){
+      let cut=Math.min(1,1.2/Math.max(1,combo));
+      damage=Math.floor(damage*(1-cut))
+    }
+
+    const explosive=skills.overreaction&&g.some(v=>v>=previousMax);
+    if(explosive)damage*=up('overreaction')?10:3;
+    if(skills.mummy)damage*=2;
+    if(skills.berserker&&playerHp<=maxHp*.75)damage*=up('berserker')?3:2;
+    if(up('colored'))damage*=10;
+    if(up('accumulation'))damage*=1+charge;
+    charge=0;
+    if(armed)damage*=1.5;
+    if(skills.backwater)damage*=maxHp/Math.max(1,playerHp)/2;
+
+    let gamblerMultiplier=1;
+    if(skills.gambler){
+      // Five fixed multipliers. The distribution shifts from low to high as Combo rises.
+      const gamblerPoints=[
+        [0,  [45,30,15, 8, 2]],
+        [5,  [38,26,15,12, 9]],
+        [10, [31,23,15,15,16]],
+        [15, [24,19,15,19,23]],
+        [20, [17,15,15,23,30]],
+        [25, [10,11,15,26,38]],
+        [30, [ 3, 7,15,30,45]]
+      ];
+      const c=Math.min(30,Math.max(0,combo));
+      let lo=gamblerPoints[0],hi=gamblerPoints[gamblerPoints.length-1];
+      for(let i=0;i<gamblerPoints.length-1;i++){
+        if(c>=gamblerPoints[i][0]&&c<=gamblerPoints[i+1][0]){lo=gamblerPoints[i];hi=gamblerPoints[i+1];break}
+      }
+      const span=hi[0]-lo[0], t=span?(c-lo[0])/span:0;
+      const weights=lo[1].map((v,i)=>v+(hi[1][i]-v)*t);
+      const roll=rand()*100;
+      let acc=0;
+      const values=[.1,.5,1,2,3];
+      for(let i=0;i<values.length;i++){
+        acc+=weights[i];
+        if(roll<acc){gamblerMultiplier=values[i];break}
+      }
+      damage*=up('gambler')?Math.round(gamblerMultiplier**2*100)/100:gamblerMultiplier;
+    }
+    damage=Math.max(0,Math.round(damage));
+
+    let attacks=up('chainCannon')?g.length*2:g.length+(skills.chainCannon&&g.length>=3?1:0)+(skills.chainCannon&&g.length>=5?1:0);
+
+    for(let i=0;i<attacks;i++){
+      best('hit',damage);enemy.hp-=damage;
+      score+=damage;hits++;dmg+=damage;
+      if(enemy.hp<=0)break
+    }
+
+    bubble(damage,'enemy',explosive&&up('overreaction'));
+    if(damage>0&&up('blessing'))curseFlash();
+    if(skills.gambler){
+      if(gamblerMultiplier===0.1){
+        gamblerFlash('dark');
+                playGamblerBadSound(0.1);
+      }else if(gamblerMultiplier===0.5){
+                playGamblerBadSound(0.5);
+      }else{
+        playComboSound(combo);
+        if(gamblerMultiplier===2){
+          gamblerFlash('white');
+                  }else if(gamblerMultiplier===3){
+          gamblerJackpotVisual();
+                    playGamblerJackpotSound();
+        }
+      }
+    }else{
+      playComboSound(combo);
+    }
+    if(up('mummy')){noise(.13,680,.125);soft(88,.15)}else playHitSound();
+    if(up('colored'))soft(1320,.15);
+    if(armed){noise(.12,1850,.11);soft(85,.09)}
+    if(up('chainCannon'))setTimeout(()=>soft(135,.09),60);
+    if(explosive&&up('overreaction'))noise(.18,460,.15);
+    triggerGreed();
+    setLog(`合体攻撃！ ${fmtDamage(damage)}ダメージ ×${attacks}回 / ${combo}コンボ`,`Merge attack! ${fmtDamage(damage)} damage ×${attacks} attacks / ${combo} Combo`)
+  }else{
+    if(skills.accumulation)baseAttack*=1.01;
+    if(up('accumulation')&&++charge<=5)whoosh(charge);
+    setLog('スライド！','Slide!')
+  }
+
+  if(!skills.mummy){
+    addRandom()
+  }else if(g.length || autoMerged){
+    addMummyMergeTile()
+  }else if(!canMerge()){
+    spawnMummyMinTile()
+  }
+
+  processEmperor();
+
+  if(!g.length)triggerGreed();
+
+  if(ensureBoardNotEmpty()){
+    processEmperor();
+    setLog('盤面が空になったため、通常の出現ルールで数字を配置！','The board was cleared, so tiles were spawned using the normal rules!')
+  }
+
+  if(!board.every(v=>v===0)&&!canMoves()&&!rescue()){
+    paintMove();
+    gameOver();
+    return
+  }
+
+  if(up('hero'))baseAttack*=1.01;
+  if(up('blessing')){
+    baseAttack*=1.06;
+    hurt(Math.ceil(maxHp*.04),false);
+    if(enemy.hp>0){const drain=Math.ceil(enemy.maxHp*.02);best('hit',drain);enemy.hp-=drain;curseFlash()}
+    if(playerHp<=0){paintMove();gameOver();return}
+  }
+  if(up('hero'))heroBonus+=.01;
+  if(enemy.hp<=0){
+    canMove=false;
+    if(combo&&deadline&&!freezeStarted){freezeStarted=Date.now();frozenRemaining=Math.max(0,deadline-Date.now())};
+    paintMove();
+    playEnemyDefeatSound();
+    enemyDefeatVisual();
+    win();
+    return
+  }
+
+  enemyAttack();
+
+  if(skills.hero&&!up('hero'))heroBonus+=.01;
+
+  if(playerHp>0&&skills.blessing&&!up('blessing')){
+    baseAttack*=1.06;
+    hurt(Math.max(1,Math.ceil(maxHp*0.02)),false);
+  }
+
+  if(isDead()&&!rescue())gameOver();else if(canMove)prime();
+  paintMove()
+}
+
+function enemyAttack(){
+  let beforeEnemyAttack=board.slice();
+  enemyTurn++;
+  let action='';
+
+  if(enemy.type==='slime'&&enemyTurn%3===0){
+    let heal=Math.max(1,Math.floor(enemy.maxHp*.01));
+    enemy.hp=Math.min(enemy.maxHp,enemy.hp+heal);
+    let e=board.map((v,i)=>v?-1:i).filter(i=>i>=0);
+
+    if(e.length){
+      let splitValue=Math.min(...board.filter(Boolean));
+      if(splitValue>minSpawnValue){
+        let i=e[Math.floor(rand()*e.length)];
+        const oldMax=Math.max(...board);board[i]=splitValue;crown([splitValue],oldMax);
+        turnNewTiles.push({i,v:splitValue})
+      }
+      action=currentLang==='en'?`The Slime split! HP +${fmt(heal)}`:`スライムが分裂！HP+${fmt(heal)}`
+    }
+  }
+
+
+  let d=Math.max(1,Math.round(enemy.atk*(0.8+rand()*0.2)));
+
+
+  if(enemy.type==='mage'&&enemyTurn%2===0){
+    let ids=board.map((v,i)=>v?i:-1).filter(i=>i>=0),vals=board.filter(Boolean);
+    if(ids.length&&vals.length>1){
+      mageTarget=ids[Math.floor(rand()*ids.length)];
+      action=currentLang==='en'?'The Mage selected a tile to halve!':'魔術師が半分にするマスを指定した！'
+    }
+  }
+
+  if(enemy.type==='hunter'&&enemyTurn%6===1){
+    let vals=board.filter(Boolean);
+    if(vals.length){
+      hunterTarget=board.indexOf(Math.max(...vals));
+      action=currentLang==='en'?'The Hunter is taking aim!':'ハンターが狙いを定めた！'
+    }
+  }
+
+  if(enemy.type==='hunter'&&enemyTurn%6===0){
+    let i=hunterTarget;
+    if(i>=0)queueTileEffect([i],"zero");
+    if(i>=0&&board[i]>0){
+      let mx=board[i],next=reducedTile(mx,4);
+      if(next){
+        board[i]=next;
+        queueTileEffect([i],'down'); queueTileEffect([i],'hunter');
+        action=currentLang==='en'?`Hunter · 0 · ${mx} → ${next}`:`ハンター 残り0！ ${mx} → ${next}`
+      }else{
+        board[i]=0;queueTileEffect([i],'hunter');
+        action=currentLang==='en'?'The Hunter destroyed the tile!':'ハンターの攻撃でタイルが消滅！'
+      }
+    }else if(i>=0){
+      action=currentLang==='en'?'The Hunter missed!':'ハンターの狙いが外れた！'
+    }
+    hunterTarget=-1;
+
+  }
+
+  triggerGreed();
+  ensureBoardNotEmpty();
+
+  if(skills.colored&&!up('colored'))d=Math.ceil(maxHp/2);
+  if(skills.hero)d=Math.ceil(d*1.3);
+
+  if(up('backwater'))d=Math.ceil(d*.3);
+  if(d){
+    bubble(d,'player');
+    playPlayerHitSound();
+    shake();
+
+    setLog((action?action+' ':'')+`敵の攻撃！ ${fmtDamage(d)}ダメージ`,(action?action+' ':'')+`Enemy attack! ${fmtDamage(d)} damage`)
+  }
+
+  hurt(d,true);
+  queueBoardDiff(beforeEnemyAttack,board);
+
+  if(playerHp<=0){
+    gameOver();
+    return;
+  }
+
+  if(skills.regen){
+    let h=2*Math.pow(2,skills.regen-1);
+    playerHp=Math.min(maxHp,playerHp+h)
+  }
+
+  if(action&&!d)$('log').textContent=action
+}
+
+function win(){
+  if(playing){journal.kills++;changed(true)}
+  mageTarget=-1;
+  hunterTarget=-1;
+
+
+  // Resolve ownership and the minimum only after the reward is settled.
+  spreadPending=true;
+
+  if(!board.every(v=>v===0)&&!canMoves()&&!rescue()){
+    render();
+    gameOver();
+    return
+  }
+
+  if(triggerGreed()&&board.every(v=>v===0))ensureBoardNotEmpty();
+
+  if(!board.every(v=>v===0)&&!canMoves()&&!rescue()){
+    render();
+    gameOver();
+    return
+  }
+
+  score+=enemy.maxHp;
+  floor++;
+  best("floor",floor);
+  playerHp=maxHp;
+  skills.chaos=false;
+  spawnEnemy();
+
+  canMove=false;
+
+  // スキル選択画面に入った瞬間の残り時間を保存して凍結
+  if(!freezeStarted){
+    freezeStarted=Date.now();
+    frozenRemaining=combo&&deadline?Math.max(0,deadline-Date.now()):0;
+  }
+
+  render();
+
+  if(!paused){
+    reward()
+  }
+}
+
+function isDead(){return playerHp<=0||(!board.every(v=>v===0)&&!canMoves())}
+
+function canMoves(){
+  if(board.some(v=>!v))return true;
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+    let i=r*4+c;
+    if(c<3&&board[i]===board[i+1]||r<3&&board[i]===board[i+4])return true
+  }
+  return false
+}
+
+function vitalityHp(hp){
+  // Work in fifths so exact multiples never round up by an extra step.
+  const fifths=BigInt(hp)*8n+50n;
+  const digits=(fifths/5n).toString().length;
+  const unit=10n**BigInt(Math.max(0,digits-2));
+  const step=unit*5n;
+  return Number((fifths+step-1n)/step*unit)
+}
+function apply(id){
+  let s=defs.find(x=>x[2]===id);
+  if(!s)return;
+
+  let beforeApply=board.slice();
+
+  if(s[3]==='repeat'||s[3]==='level'){
+    skills[id]=(typeof skills[id]==='number'?skills[id]:0)+1
+  }else{
+    skills[id]=true
+  }
+
+  if(id==='extraction'){
+    if(skills.greed&&Number.isFinite(greedRecord)&&greedRecord>0)greedRecord*=4
+  }
+
+  if(id==='emperor'){
+    let v=board.filter(Boolean),mx=v.length?Math.max(...v):0;
+    if(!up('emperor')){baseAttack+=mx;emperorBonus+=mx;}
+    previousMax=mx
+  }
+
+  if(id==='greed'){
+    let v=board.filter(Boolean);
+    greedRecord=v.length?Math.max(...v):0;
+    greedUroborosUsed=false
+  }
+
+  if(id==='maxHp'){
+    const previous=maxHp;
+    maxHp=vitalityHp(previous);
+    playerHp=Math.min(maxHp,playerHp+(maxHp-previous))
+  }
+
+  if(id==='weakling'){
+    let newMaxHp=Math.max(1,Math.floor(maxHp/2)),loss=maxHp-newMaxHp;
+    hpWithoutVitality=Math.max(1,Math.floor(hpWithoutVitality/2));
+    maxHp=newMaxHp;
+    playerHp=Math.min(playerHp,maxHp);
+    baseAttack+=loss
+  }
+
+  if(id==='ouroboros'){
+    let v=board.filter(Boolean);
+    if(v.length){
+      let mn=Math.min(...v),mx=Math.max(...v);
+      minSpawnValue=Math.max(minSpawnValue,mn);
+      board=board.map(x=>(x===mn||x===mx)?0:x)
+    }
+  }
+
+  if(id==='mushroom'){
+    let v=board.filter(Boolean);
+    if(v.length){
+      let mn=Math.min(...v);
+      board=board.map(x=>x===mn?x*2:x)
+    }
+  }
+
+  if(id==='devil'){
+    let changed=board.map((x,i)=>x?i:-1).filter(i=>i>=0);
+    board=board.map(x=>x?x*2:0);
+    queueTileEffect(changed,'up'); queueTileEffect(changed,'devil');
+    let levelSkills=defs.filter(x=>x[3]==='level'&&level(x[2])>0);
+
+    if(levelSkills.length){
+      let target=levelSkills[Math.floor(rand()*levelSkills.length)][2],oldLv=level(target);
+
+      if(target==='maxHp'){
+        maxHp=hpWithoutVitality;
+        playerHp=Math.min(playerHp,maxHp);
+      }else if(target==='baseUp'){
+        baseAttack/=Math.pow(1.2,oldLv);
+        levelBaseUpFactor=1
+      }
+
+      skills[target]=0;
+      setLog(`悪魔の契約！盤面を2倍にし、${defs.find(x=>x[2]===target)[0]}をLv0にした！`,`Devil’s Contract! Doubled the board and reduced ${skillName(defs.find(x=>x[2]===target)[0])} to Lv0.`)
+    }
+  }
+
+  if(id==='lust'){
+    let ids=board.map((x,i)=>x?i:-1).filter(i=>i>=0),doubled=[];
+
+    for(let z=0;z<Math.min(3,ids.length);z++){
+      let k=Math.floor(rand()*ids.length),i=ids.splice(k,1)[0];
+      board[i]*=2; doubled.push(i)
+    }
+    queueTileEffect(doubled,'up'); queueTileEffect(doubled,'lust');
+
+    let all=board.map((x,i)=>x?i:-1).filter(i=>i>=0);
+    if(all.length){
+      let i=all[Math.floor(rand()*all.length)];
+      board[i]=0;
+    }
+  }
+
+  if(id==='alchemist'){
+    let v=board.filter(Boolean);
+    if(v.length){
+      let mn=Math.min(...v),sum=0;
+      board=board.map(x=>x===mn?(sum+=x,0):x);
+      baseAttack+=sum
+    }
+  }
+
+  if(id==='reversal'){
+    let v=board.filter(Boolean);
+    if(v.length){
+      let mn=Math.min(...v),mx=Math.max(...v);
+      board=board.map(x=>x===mn?mx:x===mx?mn:x)
+    }
+  }
+
+  if(id==='gluttony'){
+    let v=board.filter(Boolean);
+    if(v.length){
+      let mx=Math.max(...v),i=board.indexOf(mx);
+      board[i]=0;
+      baseAttack+=mx*1.2
+    }
+  }
+
+  if(id==='reaper'){
+    if(up('blessing'))curseFlash();
+    enemy.hp=Math.max(1,Math.floor(enemy.hp/2));
+    enemy.atk*=2
+  }
+
+  if(id==='cleanse'){
+    let vals=board.filter(Boolean);
+    if(vals.length){
+      let mn=Math.min(...vals),ids=board.map((x,i)=>x===mn?i:-1).filter(i=>i>=0),n=Math.min(2,ids.length),sum=0;
+
+      for(let z=0;z<n;z++){
+        let k=Math.floor(rand()*ids.length),i=ids.splice(k,1)[0];
+        sum+=board[i];
+        board[i]=0
+      }
+
+      combo+=sum;
+      deadline=Date.now()+timeLimit();
+      frozenRemaining=0;
+      startTimer();
+      setLog(`洗浄！最小タイルを${n}個破壊、コンボ+${sum}`,`Cleanse! Destroyed ${n} minimum-value tile${n===1?'':'s'}, Combo +${sum}`)
+    }
+  }
+
+  if(id==='bomb'){
+    let v=board.filter(Boolean);
+
+    if(v.length&&new Set(v).size>1){
+      let mx=Math.max(...v),sum=0,kept=false;
+      board=board.map(x=>{
+        if(x===mx&&!kept){
+          kept=true;
+          return x
+        }
+        if(x)sum+=x;
+        return 0
+      });
+      baseAttack+=sum*2
+    }
+  }
+
+  if(id==='baseUp'){
+    baseAttack*=1.2;
+    levelBaseUpFactor*=1.2
+  }
+
+
+  if(id==='anger'){
+    const currentMultiplier=mult();
+    angerComboMode=true;
+    baseAttack*=currentMultiplier/2;
+
+    // 憤怒は現在のコンボ倍率の半分を攻撃力へ変換してから、
+    // コンボ関連の状態とマジシャン／強欲の倍率効果を初期化する。
+    combo=0;
+    heroBonus=0;
+    deadline=0;
+    clearInterval(timerId);
+    timerId=null;
+    frozenRemaining=0;
+    freezeStarted=0;
+    // 憤怒でリセットする強欲関連の値は、コンボ倍率だけ。
+    // 強欲の有効状態と基準値はそのまま維持する。
+    greedMultiplier=1;
+    // 憤怒使用時はコンボ関連のレベルをLv0にする。
+    skills.comboUp=0;
+    skills.comboTime=0;
+    embryoTimeBonus=0;
+    // ウロボロスの使用状態は憤怒ではリセットしない。
+  }
+
+  if(up('emperor')&&['reversal','lust','devil','mushroom'].includes(id)){
+    const mx=Math.max(...beforeApply);
+    crown(board.filter((v,i)=>v>beforeApply[i]),mx)
+  }
+  best('tile',Math.max(...board));
+  recordRaised(beforeApply);
+  queueBoardDiff(beforeApply,board);
+  processEmperor();
+
+  if(id!=='greed')triggerGreed();
+
+  if(!board.some(v=>v))ensureBoardNotEmpty()
+}
+
+function available(){
+  return defs.filter(x=>{
+    if(floor%2===1&&x[3]==='level')return false;
+    if(floor%2===0&&x[3]!=='level')return false;
+    if(x[3]==='card'&&up(x[2]))return false;
+
+    // 強欲の基準値の1/2と1/4が通常生成可能になったら、
+    // ウロボロス自体をスキル候補から除外する。
+    if(x[2]==='ouroboros'){
+      let normalBase=[2,2,2,2,2,2,2,2,2,4];
+
+      // 現在の通常生成で、実際に出現可能な値だけを取得
+      let ordinaryGeneratedValues=new Set(
+        normalBase
+          .map(v=>skills.extraction?v*4:v)
+          .filter(v=>v>minSpawnValue)
+      );
+
+      let greedBase=greedRecord;
+      let greedHalf=greedBase/2;
+      let greedQuarter=greedBase/4;
+
+      // 強欲の基準値の1/2と1/4の両方が
+      // 現在の通常生成で実際に出現可能な場合のみ
+      // ウロボロスを候補から除外する
+      let blockOuroboros=skills.greed&&greedBase>0
+        &&ordinaryGeneratedValues.has(greedHalf)
+        &&ordinaryGeneratedValues.has(greedQuarter);
+
+      if(blockOuroboros)return false;
+    }
+
+    return true
+  })
+}
+
+function drawOffers(){
+ const pool=available();
+ for(let i=0;i<Math.min(3,pool.length);i++){
+   const k=i+Math.floor(offerRand()*(pool.length-i));
+   [pool[i],pool[k]]=[pool[k],pool[i]];
+ }
+ return pool.slice(0,3);
+}
+
+const full=cfg.spread===1,skillName=x=>x;
+const runSeed=seed,log=[],used=[],lost=[];
+let os=0,miss=0,fullAt=0,peak=0,skips=0;
+function offerRand(){let t=os=(os+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,1|t);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}
+function hand(){return ids.filter(owned)}
+function title(id){let s=lookup[id];return s[0]+(s[3]==='card'&&(owned(id)||unlocked.has(id))?'＋':'')}
+function deck(){return hand().map(i=>lookup[i][0]+(up(i)?'＋':'')).join('・')||'なし'}
+function record(pool,choice,note){
+ if(!trace)return;
+ log.push([floor,enemy.name,pool.join(' / '),choice,note.join('、'),deck(),levels.map(i=>level(i)).join(' / '),playerHp,maxHp,baseAttack,combo,board.slice(),turns])
+}
+function reward(){
+ os=runSeed^Math.imul(floor,0x9e3779b1)^0x54c31b71;
+ const even=floor%2===0,rule=cfg.plan[floor]||{},note=[];
+ const pool=drawOffers().map(d=>d[2]),valid=available().map(x=>x[2]),slots=rule.slots||[];
+ const fixed=slots.map(id=>{if(id&&!valid.includes(id)){note.push(lookup[id][0]+'は出現不可');miss++;return ''}return id});
+ const rest=pool.filter(i=>!fixed.includes(i));
+ let offers=[0,1,2].map(i=>fixed[i]||rest.shift());
+ const can=id=>!cfg.ban.includes(id)&&(even||lookup[id][3]==='repeat'||owned(id)||hand().length<5);
+ let id='',force=rule.take;
+ if(force==='skip')note.push('指定');
+ else if(force){
+  if(!valid.includes(force)){miss++;note.push('指定対象は出現不可')}
+  else{
+   if(!offers.includes(force)){
+    let i=[2,1,0].find(k=>!fixed[k]);
+    if(i===undefined)throw Error('指定の取得先が3択にありません');
+    offers[i]=force
+   }
+   id=force;note.push('取得指定')
+  }
+ }else if(even){
+  const seq=cfg.order,mode=cfg.blue;
+  const picks=offers.filter(can);
+  if(mode===2){
+    let want=seq[(floor/2-1)%seq.length];
+    if(!offers.includes(want)&&fixed.filter(Boolean).length<3){
+     offers[[0,1,2].find(i=>!fixed[i])]=want;
+    }
+    if(offers.includes(want)&&can(want))id=want;
+    else {note.push('固定順を適用できず');miss++}
+  }else if(mode!==3)id=(mode===1?seq.find(j=>picks.includes(j)):null)||picks[0]
+ }else{
+  let picks=offers.filter(can),cardsOnly=picks.filter(k=>lookup[k][3]==='card'),fresh=cardsOnly.filter(k=>!owned(k)),plus=cardsOnly.filter(owned),one=picks.filter(k=>lookup[k][3]==='repeat');
+  if(cfg.odd===0)id=hand().length<5?fresh[0]:plus[0];
+  if(cfg.odd===1)id=plus[0]||fresh[0]||one[0];
+  if(cfg.odd===2)id=picks[0];
+  if(cfg.odd===3)id=cfg.priority.find(j=>picks.includes(j))||fresh[0]||plus[0]||one[0];
+  if(cfg.odd===4)id=one[0]
+ }
+ let labels=offers.map(title);
+ if(id&&lookup[id][3]==='card'&&!owned(id)&&hand().length===5){
+  const old=rule.drop;
+  if(!old||!owned(old)){note.push('満枠・交換先なし');id='';miss++}
+  else{
+   if(old==='accumulation')charge=0;
+   if(old==='backwater'&&up(old))playerHp=maxHp;
+   if(old==='emperor'){baseAttack-=emperorBonus;emperorBonus=0}
+   if(old==='greed'){greedRecord=0;greedMultiplier=1;greedUroborosUsed=false}
+   skills[old]=false;note.push(lookup[old][0]+'を交換')
+  }
+ }
+ let selected='スキップ';
+ if(id){
+  const boost=lookup[id][3]==='card'&&owned(id);
+  selected=title(id);
+  turnNewTiles=[];
+  if(boost)unlocked.add(id);
+  if(id==='multiplication')skills.multiplication=true;
+  spread();turnNewTiles=[];
+  if(!boost)apply(id);
+  if(id==='backwater'&&up(id))playerHp=Math.max(1,maxHp/10);
+  used.push(selected);
+ }else {skips++;spread()}
+ if(!canMoves()&&!rescue())gameOver();
+ if(!fullAt&&hand().length===5)fullAt=floor;
+ if(lost.includes(floor))note.push('生贄消費');
+ record(labels,selected,note);
+ freezeStarted=0;canMove=true;prime()
+}
+maxHp=hpWithoutVitality=playerHp=cfg.hp;baseAttack=cfg.atk;
+board=empty();addRandom();addRandom();
+if(cfg.grid)board=cfg.grid.slice();
+for(const [id,b] of cfg.load){turnNewTiles=[];apply(id);if(b)unlocked.add(id)}
+for(const [j,n] of cfg.lv.entries())for(let k=0;k<n;k++)apply(levels[j]);
+for(let f=1;f<=cfg.start;f++){floor=f;spawnEnemy()}
+if(hand().length===5)fullAt=floor;
+record([],'開始',[]);
+canMove=true;prime();
+while(!ended&&turns<cfg.maxTurns&&floor<cfg.cap){
+ let dir=decide(board,cfg.ai,rand,enemy.type==='mage'?mageTarget:enemy.type==='hunter'&&enemyTurn%6===5?hunterTarget:-1);
+ if(!dir){gameOver();break}
+ for(let t=0;t<cfg.ms;t+=50){
+ now+=50;
+ if(combo&&now>=deadline){combo--;deadline=combo?now+timeLimit():0}
+ }
+ turns++;move(dir);peak=Math.max(peak,combo);combos+=combo;
+ if(!Number.isFinite(baseAttack+enemy.hp+playerHp+dmg)){ended='limit'}
+}
+record([],ended==='hp'?'HP切れ':ended==='board'?'手詰まり':floor>=cfg.cap?'終了階到達':'打ち切り',[]);
+return {floor,turns,fullAt,log,lost,used,miss,skips,deck:deck(),peak,combo:combos/(turns||1),damage:dmg/(hits||1),end:ended||(floor>=cfg.cap?'cap':'limit')}
+}
+const dirs=['left','right','up','down'],lines=dirs.map((_,d)=>Array.from({length:16},(_,i)=>{let a=i>>2,b=d%2?3-i%4:i%4;return d<2?a*4+b:b*4+a}));
+function options(b,ai,danger){
+ let opts=[];
+ for(let d=0;d<4;d++){
+ let r=Array(16).fill(0),m=0,sum=0,ids=lines[d];
+ for(let j=0;j<16;j+=4){
+ let w=j,last=0;
+ for(let i=j;i<j+4;i++){
+ let v=b[ids[i]];if(!v)continue;
+ if(last===v){r[ids[w-1]]=2*v;last=0;m++;sum+=Math.log2(v)}
+ else{r[ids[w++]]=v;last=v}
+ }}
+ if(!r.some((v,i)=>v!==b[i]))continue;
+ let score=5*m+sum*.45;
+ if(ai>=2){
+ let mx=Math.max(...r);
+ if([0,3,12,15].some(i=>r[i]===mx))score+=2;
+ for(let i=0;i<16;i++)if(r[i]){if(i%4!==3&&r[i]===r[i+1])score+=1.4;if(r[i]===r[i+4])score+=1.4}
+ if(ai===3&&danger>=0&&r[danger])score-=Math.log2(r[danger])*1.3;
+ }
+ opts.push({d,r,score})
+ }return opts
+}
+function decide(b,ai,rand,danger){
+ let opts=options(b,ai,danger);
+ if(!opts.length)return null;
+ if(!ai)return dirs[opts[Math.floor(rand()*opts.length)].d];
+ let best=-Infinity,dir;
+ for(let o of opts){
+ let score=o.score+rand()*.01;
+ if(ai>=2){
+ let empty=[];o.r.forEach((v,i)=>{if(!v)empty.push(i)});
+ let k=ai===3?Math.min(3,empty.length):1;
+ for(let j=0;j<k;j++){let i=empty[Math.floor((j+.5)*empty.length/k)];o.r[i]=2;
+ score+=.68*Math.max(-40,...options(o.r,1,-1).map(q=>q.score))/k;o.r[i]=0}
+ }
+ if(score>best){best=score;dir=dirs[o.d]}
+ }return dir
+}
+
+
+const lookup=Object.fromEntries(defs.map(d=>[d[2],d])),ids=cards.map(c=>c.id),levels=defs.filter(d=>d[3]==='level').map(d=>d[2]);
+function batch({data:{cfg,first,count,trace}}){
+ let chunk=[],last=Date.now();
+ for(let i=first;i<first+count;i++){
+  const seed=(cfg.seed+Math.imul(i,0x7ac345d5))>>>0;
+  const r=simulate(cfg,trace,seed);r.seed=seed;r.index=i;
+  chunk.push(r);
+  if(Date.now()-last>200||chunk.length===200||i===first+count-1){postMessage(chunk);chunk=[];last=Date.now()}
+ }
+}
+onmessage=batch;
+</script>
+<script>
+const $=k=>document.getElementById(k),qa=(sel,base=document)=>[...base.querySelectorAll(sel)];
+const D=[["生贄","致死ダメージを受けたとき、盤面の最大値のタイルを1つを生贄にして復活。","sacrifice","card"],["マジシャン","コンボ倍率2倍。コンボ受付時間60%減少。","magician","repeat"],["狂戦士","HPが75%以下なら与ダメージ2倍。","berserker","card"],["連鎖砲","同時に3合体で攻撃を追加1回、5合体でさらに追加1回攻撃。","chainCannon","card"],["過剰反応","そのターン生まれた数字に前ターンの最大値以上があればダメージ3倍。","overreaction","card"],["増殖","スキル選択後（スキップ時も含む）、その時点の最小タイルを空きマスに最大3枚生成。","multiplication","card"],["依存","コンボ中、毎ターン基礎攻撃力+6。コンボ受付時間微減。","dependence","card"],["胚","1ターンの合体数だけコンボ増加。スキルが発動するたびコンボ受付時間増加。","embryo","card"],["呪福","毎ターン基礎攻撃力を6%上昇し、その度に最大体力の2%のダメージを受ける。","blessing","card"],["背水","戦闘開始時、HPを半分にする。与えるダメージを最大HP÷現在HP÷2倍する。","backwater","card"],["帝王","盤面の最大値を基礎攻撃力に加算する。","emperor","card"],["恨み","ダメージを受けるたび基礎攻撃力1%上昇。","grudge","card"],["空腹","与えるダメージを空きマスの数×0.25倍にする。","hunger","card"],["ミイラ","与えるダメージ2倍。合体したときにしかタイルが生成されなくなる。合体できないターンは盤面の最小タイルを生成。","mummy","card"],["強欲","習得時の最大タイルを超えたタイルを消し、コンボ倍率を1.03倍する。","greed","card"],["蓄積","攻撃しなかったターン、基礎攻撃力1%上昇。","accumulation","card"],["ギャンブラー","与えるダメージを0.1倍から3倍にする。コンボが多いほど高い倍率が出やすくなる","gambler","card"],["色眼鏡","敵から受けるダメージを常に最大HPの二分の一にする（切り上げ）。","colored","card"],["色欲","ランダムなタイルを3つ選んで2倍にし、その後、盤面のタイルからランダムに1つ消す。","lust","repeat"],["抽出","通常のタイル生成は2回に1回になるが、出るタイルの値が4倍になる。強欲の基準値も4倍。","extraction","card"],["ウロボロス","現在の最大と最小のタイルを全破壊。以後、破壊した最小以下のタイルは出現しない。","ouroboros","repeat"],["キノコ","現在の最小のタイルを全て2倍。","mushroom","repeat"],["悪魔の契約","盤面にある全てのタイルを2倍にし、青色のレベルアップスキルを1つLv0にする。","devil","repeat"],["混沌","次の戦闘のみ、新タイルは盤面のタイルのどれかになり、毎ターン2個出現＋1個消滅。","chaos","repeat"],["弱者","最大HPを半分にし、減った最大HPの半分を基礎攻撃力に加える。","weakling","repeat"],["錬金術師","取得時、最小値を全て消し、消した合計を基礎攻撃力へ加算する。","alchemist","repeat"],["反転","取得時、盤面の最大値と最小値を入れ替える。","reversal","repeat"],["暴食","取得時、最大のタイルを1つ消し、その値の1.2倍を基礎攻撃力へ加える。","gluttony","repeat"],["死神","敵HPが半分、敵の攻撃力を2倍になる。","reaper","repeat"],["爆弾","取得時、最大のタイルだけ残して消滅。消した分の合計の2倍を基礎攻撃力に加算する。","bomb","repeat"],["勇者","被ダメージ1.3倍。毎ターンコンボ倍率+0.01。","hero","card"],["洗浄","最小タイルをランダムで2つ破壊し、破壊した数字の合計をコンボ数に追加する。","cleanse","repeat"],["再生","Lv1で毎ターン2回復。Lvごとに回復量2倍。","regen","level"],["生命力強化","最大HPを1.6倍して10を加え、上から2桁を残して切り上げる。","maxHp","level"],["コンボ延長","Lvごとにコンボ受付時間大幅増加","comboTime","level"],["基礎強化","現在の基礎攻撃力を1.2倍。","baseUp","level"],["コンボ強化","コンボ倍率の上昇量+0.03。","comboUp","level"],["憤怒","現在のコンボ倍率の半分を基礎攻撃力に掛ける。コンボ受付時間・コンボ倍率・コンボ数を初期値に戻す。","anger","repeat"]],lookup=Object.fromEntries(D.map(d=>[d[2],d])),by=t=>D.filter(d=>d[3]===t).map(d=>d[2]),cards=by('card'),levels=by('level'),once=by('repeat'),odd=[...cards,...once],name=id=>lookup[id]?.[0]||'',unique=a=>new Set(a).size===a.length;
+let pinned=null,busy=false,results=[],historyRow=null,currentLog=null,workers=[],serial=0;
+const src=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
+const fields={n:['試行数',1,40000,100],seed:['乱数シード',0,4294967295,2048],start:['開始階',1,149,1],cap:['終了階',2,150,150],hp:['初期HP',1,1e9,50],atk:['基礎攻撃力',1,1e9,5],ms:['操作間隔 ms',50,5000,350,50],maxTurns:['上限手数',1,100000,100000]};
+const num=(id,min,max,v,step=1)=>'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'">';
+const opt=(id,list,txt='指定なし',skip=false)=>'<select id="'+id+'"><option value="">'+txt+'</option>'+(skip?'<option value="skip">スキップ</option>':'')+list.map(x=>'<option value="'+x+'">'+name(x)+'</option>').join('')+'</select>';
+$('numbers').innerHTML=Object.entries(fields).map(([id,[t,...r]])=>'<label>'+t+num(id,...r)+'</label>').join('');
+const each=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+$('orders').innerHTML=each(5,i=>opt('order'+i,levels,(i+1)+' －'));
+$('priorities').innerHTML=each(5,i=>opt('prior'+i,odd,(i+1)+' －'));
+$('banBox').innerHTML=[...odd,...levels].map(k=>'<label class="pill" title="'+lookup[k][1]+'"><input type="checkbox" value="'+k+'">'+name(k)+'</label>').join('');
+$('load').innerHTML=each(5,i=>'<div class="line">'+(i+1)+opt('slot'+i,cards,'空き枠')+'<label class="pill"><input id="boost'+i+'" type="checkbox">強化済み</label></div>');
+$('lv').innerHTML=levels.map((k,i)=>'<label>'+name(k)+num('lv'+i,0,30,0)+'</label>').join('');
+$('grid').innerHTML=each(16,i=>num('cell'+i,0,2**30,i<2?2:0));
+function msg(t,w=false){$('message').textContent=t;$('message').className=w?'warn':''}
+function safe(fn){return (...args)=>{try{return fn(...args)}catch(e){msg(e.message,true);if(!busy)window.scrollTo(0,0)}}}
+function check(ok,message){if(!ok)throw Error(message)}
+const vals=(key,n=5)=>Array.from({length:n},(_,i)=>$(key+i).value),pick=key=>vals(key).filter(Boolean);
+function update(){
+ $('priorityBox').hidden=$('odd').selectedIndex!==3;
+ $('levelBox').hidden=![1,2].includes($('blue').selectedIndex);
+ $('ordertitle').textContent=$('blue').selectedIndex===2?'取得順（繰り返し）':'優先順位';
+ $('grid').hidden=!$('custom').checked;
+}
+for(const k of ['odd','blue','custom'])$(k).onchange=update;
+function addRow(f,obj={}){
+ check(Number.isInteger(f)&&f>=2&&f<=150,'指定する階は2～150です。');
+ if($('p'+f)){ $('p'+f).scrollIntoView({block:'center'});return }
+ const list=f%2?odd:levels,el=document.createElement('div');el.id='p'+f;el.dataset.f=f;el.className='plan'+(f%2?'':' blue');
+ el.innerHTML='<div class="line"><span>'+f+'F　'+(f%2?'カード・使い切り':'レベルアップ')+'</span><button>削除</button></div><div class="grid">'+each(3,i=>'<label>候補 '+(i+1)+opt('p'+f+'s'+i,list,'抽選')+'</label>')+'</div><div class="grid two"><label>取得'+opt('take'+f,list,'自動選択',true)+'</label>'+(f%2?'<label>満枠時に外す'+opt('drop'+f,cards,'交換なし')+'</label>':'')+'</div>';
+ $('planList').insertBefore(el,qa('.plan').find(x=>+x.dataset.f>f)||null);
+ el.querySelector('button').onclick=()=>el.remove();
+ for(let i=0;i<3;i++)$('p'+f+'s'+i).value=obj.slots?.[i]||'';
+ $('take'+f).value=obj.take||'';if(f%2)$('drop'+f).value=obj.drop||'';
+}
+function next(oddFloor){
+ let f=+$('start').value+1;if(f%2!==oddFloor)f++;
+ while($('p'+f))f+=2;
+ return Math.max(f,...qa('.plan').filter(x=>+x.dataset.f%2===oddFloor).map(x=>+x.dataset.f+2))
+}
+function add(f){check(f>+$('start').value&&f<=+$('cap').value,'指定階は開始階より上、終了階以下にしてください。');addRow(f);$('p'+f).scrollIntoView({block:'nearest'});$('at').value=Math.min(f+2,150)}
+$('add').onclick=safe(()=>add(+$('at').value));$('nextOdd').onclick=safe(()=>add(next(1)));$('nextEven').onclick=safe(()=>add(next(0)));
+function ban(ids,clear=false){qa('#banBox input').forEach(x=>{if(clear)x.checked=false;if(ids.includes(x.value))x.checked=true})}
+$('noColor').onclick=()=>ban(['colored']);$('noOnce').onclick=()=>ban(once);$('clearBan').onclick=()=>ban([],true);
+function valid(c){
+ const ok=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+ for(const [k,[n,a,b,,step]] of Object.entries(fields))check(ok(c[k],a,b)&&(!step||c[k]%step===0),n+'は'+a+'～'+b+(step?'（'+step+'刻み）':'')+'で指定してください。');
+ check(c.start<c.cap,'終了階を開始階より上にしてください。');
+ for(let k of ['ai','spread','odd','blue'])check(ok(c[k],0,$(k).options.length-1),'選択方法が不正です');
+ check(c.load.length<=5&&unique(c.load.map(x=>x[0]))&&c.load.every(([id,b])=>cards.includes(id)&&[0,1].includes(b)),'初期カードの重複または設定エラーです。');
+ check(c.lv.length===5&&c.lv.every(x=>ok(x,0,30)),'初期レベルは0～30です。');
+ check(!c.grid||(c.grid.length===16&&c.grid.some(Boolean)&&c.grid.every(x=>x===0||(ok(x,2,2**30)&&Number.isInteger(Math.log2(x))))),'盤面に2の累乗を1枚以上置いてください。');
+ check(c.ban.every(id=>[...odd,...levels].includes(id))&&c.order.length<=5&&c.priority.length<=5&&c.order.every(x=>levels.includes(x))&&c.priority.every(x=>odd.includes(x)),'指定スキルが不正です。');
+ check(c.blue!==2||c.order.length&&c.order.every(x=>!c.ban.includes(x)),'固定順に未指定または除外済みのスキルがあります。');
+ for(const [k,r] of Object.entries(c.plan)){
+  let a=k%2?odd:levels;
+  check(ok(+k,c.start+1,c.cap)&&String(+k)===k,k+'Fは指定できません。開始階・終了階を確認してください。');
+  check(r.slots.length===3&&r.slots.every(x=>!x||a.includes(x))&&(!r.take||r.take==='skip'||a.includes(r.take))&&(!r.drop||cards.includes(r.drop)),k+'Fのスキル種別が不正です。');
+  check(unique(r.slots.filter(Boolean)),k+'Fの候補が重複しています。');
+  check(!r.take||r.take==='skip'||r.slots.includes('')||r.slots.includes(r.take),k+'Fの取得指定を3択に含めてください。')
+ }
+ return c
+}
+function read(){
+ const c={load:[],lv:vals('lv').map(Number),grid:$('custom').checked?vals('cell',16).map(Number):null,priority:pick('prior'),order:pick('order'),ban:qa('#banBox input:checked').map(x=>x.value),plan:{}};
+ for(let k of Object.keys(fields))c[k]=$(k).value===''?NaN:+$(k).value;
+ for(let k of ['ai','spread','odd','blue'])c[k]=$(k).selectedIndex;
+ vals('slot').forEach((id,i)=>{if(id)c.load.push([id,+$('boost'+i).checked])});
+ for(let el of qa('.plan')){let f=el.dataset.f;c.plan[f]={slots:vals('p'+f+'s',3),take:$('take'+f).value,drop:$('drop'+f)?.value||''}}
+ return valid(c)
+}
+function brief(c){
+ return [c.spread?'全空きマス':'最大3枚', '奇数階 '+$('odd').options[c.odd].text,'偶数階 '+$('blue').options[c.blue].text, c.blue===1||c.blue===2?c.order.map(name).join(' → '):'',Object.keys(c.plan).map(f=>f+'F '+(c.plan[f].take==='skip'?'スキップ':name(c.plan[f].take)||'候補固定')).join('、')].filter(Boolean).join(' ／ ')
+}
+function show(c){
+ for(const k of Object.keys(fields))$(k).value=c[k];
+ for(const k of ['ai','spread','odd','blue'])$(k).selectedIndex=c[k];
+ ban(c.ban,true);$('custom').checked=!!c.grid;
+ for(let i=0;i<5;i++){
+  $('slot'+i).value=c.load[i]?.[0]||'';$('boost'+i).checked=!!c.load[i]?.[1];$('lv'+i).value=c.lv[i];
+  $('order'+i).value=c.order[i]||'';$('prior'+i).value=c.priority[i]||''
+ }
+ for(let i=0;i<16;i++)$('cell'+i).value=c.grid?.[i]??(i<2?2:0);
+ $('planList').innerHTML='';for(let [f,r] of Object.entries(c.plan))addRow(+f,r);update()
+}
+function preset(i){
+ let c={...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[3]])),ai:2,blue:1,odd:0,spread:0,load:[],lv:Array(5).fill(0),grid:null,ban:['colored'],priority:[],order:['maxHp'],plan:{}};
+ if(i===1||i===3){['multiplication','mummy',...(i===3?['emperor','dependence','sacrifice']:[])].forEach((id,j)=>c.plan[3+2*j]={slots:[id,'',''],take:id});if(i===3)c.plan[13]={slots:['bomb','',''],take:'bomb'}}
+ if(i===2)c.plan[3]={slots:['greed','mummy','multiplication'],take:''};
+ if(i===4){c.blue=2;c.order=['maxHp','baseUp','maxHp','regen','comboTime']}
+ if(i===5){c.odd=5;c.blue=3}
+ show(c)
+}
+$('use').onclick=()=>{preset($('preset').selectedIndex);msg('設定例を反映しました。計測開始で結果を更新します。')};preset(0);
+function pin(c){pinned=c;$('pinned').textContent=c?'A　'+brief(c):'';$('restore').disabled=!c;$('compare').disabled=!c||busy}
+$('pin').onclick=safe(()=>{pin(read());msg('Aを保存しました。条件を変えて「A/B比較」を押してください。')});
+$('restore').onclick=()=>{show(pinned);msg('Aを編集欄に復元しました。')};
+function save(filename,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=UTF-8'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('save').onclick=safe(()=>save('card_lab_settings.json',JSON.stringify({version:2,active:read(),pinned},null,2)));
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const t=JSON.parse(await e.target.files[0].text());check(t.version===2,'カード研究室2の設定ファイルを選んでください');valid(t.active);if(t.pinned)valid(t.pinned);show(t.active);pin(t.pinned);msg('設定を読み込みました。')}catch(err){msg(err.message,true)}e.target.value=''};
+const reasons={board:'手詰まり',hp:'HP切れ',limit:'打切',cap:'終了階到達'},fix=x=>x.toFixed(2),rate=(x,n)=>fix(x*100/n)+'%',avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function table(id,head,rows){
+ $(id).innerHTML='<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr data-i="'+i+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function cancel(){
+ serial++;workers.forEach(w=>w.terminate());workers=[];busy=false;
+ for(let k of ['go','one','pin','restore','compare','replay','best','worst','view','open','use'])$(k).disabled=['compare','restore'].includes(k)&&!pinned;
+ $('stop').hidden=$('meter').hidden=true;
+}
+$('stop').onclick=()=>{cancel();msg('中止しました。完了済みの結果は残っています。')};
+function execute(queue,trace,done){
+ cancel();const token=serial;busy=true;
+ for(let k of ['go','one','pin','restore','compare','replay','best','worst','view','open','use'])$(k).disabled=true;
+ $('stop').hidden=$('meter').hidden=false;
+ const size=queue.reduce((a,b)=>a+b.count,0);let finished=0;
+ function updateProgress(){$('meter').max=size;$('meter').value=finished;msg((trace?'履歴を再現中':'計測中')+'　'+finished.toLocaleString()+' / '+size.toLocaleString()+'　表示中の結果は完了後に更新されます。')}
+ updateProgress();
+ function fail(error){if(serial===token){cancel();msg('実行できませんでした。'+(error.message||error),true)}}
+ try{
+ for(let j=0;j<Math.min(4,queue.length,Math.max(1,(navigator.hardwareConcurrency||3)-1));j++){
+  const w=new Worker(src);workers.push(w);w.onerror=fail;
+  function next(){
+   if(token!==serial||!queue.length)return;
+   let {out,first,count}=queue.shift();let n=0;
+   w.onmessage=e=>{
+    if(token!==serial)return;
+    for(let r of e.data){out.rows[r.index]=r;n++;finished++}
+    updateProgress();
+    if(finished===size){cancel();safe(done)()}else if(n===count)next()
+   };
+   w.postMessage({cfg:out.cfg,first,count,trace})
+  }next()
+ }
+ }catch(e){fail(e)}
+}
+function start(mode){
+ let c=read();if(mode===1)c.n=1;
+ if(mode===2)check(c.cap===pinned.cap&&c.start===pinned.start,'比較する開始階と終了階をAに揃えてください。');
+ let configs=mode===2?[{...pinned,n:c.n,seed:c.seed},c]:[c];
+ const out=configs.map((cfg,i)=>({cfg,rows:[],label:mode===2?['A','B'][i]:'今回'})),queue=[];
+ const batch=Math.min(200,Math.ceil(c.n/8));
+ for(let i=0;i<c.n;i+=batch)for(let a of out)queue.push({out:a,first:i,count:Math.min(batch,c.n-i)});
+ execute(queue,c.n===1,()=>{results=out;render();replay(0)})
+}
+$('one').onclick=safe(()=>start(1));$('go').onclick=safe(()=>start(0));$('compare').onclick=safe(()=>start(2));
+function summary(d){
+ const a=d.rows,n=a.length,y=a.map(r=>r.floor).sort((a,b)=>a-b);
+ return [fix(avg(y)),(y[n>>1]+y[(n-1)>>1])/2,y[n-1],rate(a.filter(r=>r.fullAt).length,n),...['cap','hp','board','limit'].map(e=>rate(a.filter(r=>r.end===e).length,n)),...['turns','combo','peak','damage','skips'].map(k=>fix(avg(a.map(r=>r[k])))),a.filter(r=>r.miss).length,a.filter(r=>r.lost.length).length]
+}
+function render(){
+ $('empty').hidden=true;$('result').hidden=$('review').hidden=false;$('csv').disabled=false;
+ $('conditions').textContent=results.map(x=>x.label+'　'+brief(x.cfg)).join('\n');
+ const sm=results.map(summary),last=results.at(-1),c=last.cfg;
+ $('kpis').innerHTML=['平均到達階','終了階到達','手詰まり'].map((s,i)=>'<div class="kpi"><small>'+(results.length===2?'B ・ ':'')+s+'</small><b>'+sm.at(-1)[[0,4,6][i]]+'</b></div>').join('');
+ let labels=['平均階','中央値','最高階','5枚達成','終了階に到達','HP切れ','手詰まり','打ち切り','平均手数','平均コンボ','最高コンボの平均','平均ダメージ / ヒット¹','平均スキップ数','指定未達の試行数','生贄を消費した試行数'];
+ table('stats',['各 '+c.n+'回',...results.map(d=>d.label)],labels.map((l,i)=>[l,...sm.map(s=>s[i])]));
+ let diff='';
+ if(results.length===2){
+ const deltas=last.rows.map((r,i)=>r.floor-results[0].rows[i].floor);
+ diff='B − A　平均 '+fix(avg(deltas))+'F　｜　Bが上 '+deltas.filter(x=>x>0).length+'回　同階 '+deltas.filter(x=>x===0).length+'回　Aが上 '+deltas.filter(x=>x<0).length+'回。'
+ }
+ $('diff').textContent=diff+' 開始 '+c.start+'F ／ 終了 '+c.cap+'F ／ シード '+c.seed+'。¹ 各試行の平均を集計。未攻撃は0。';
+ let svg='<svg viewBox="0 0 410 195" fill="#476376" font-size="11" aria-label="到達率曲線">',x=f=>43+(f-c.start)*350/(c.cap-c.start);
+ for(let p=0;p<=100;p+=25)svg+='<path d="M43 '+(161-1.4*p)+'h350" stroke="#dfe6eb"/><text x="3" y="'+(165-1.4*p)+'">'+p+'%</text>';
+ for(let f of new Set(Array.from({length:6},(_,i)=>Math.round(c.start+(c.cap-c.start)*i/5))))svg+='<text text-anchor="middle" x="'+x(f)+'" y="182">'+f+'F</text>';
+ results.forEach(({rows,label},i)=>{
+ const hist=Array(c.cap+1).fill(0);rows.forEach(r=>hist[r.floor]++);
+ let d='M43 21',left=rows.length,color=i?'#ca650e':'#0d7766';
+ for(let f=c.start+1;f<=c.cap;f++){left-=hist[f-1];d+=' H'+x(f)+' V'+(161-140*left/rows.length)}
+ svg+='<text x="'+(48+80*i)+'" y="13" fill="'+color+'">━ '+label+'</text><path fill="none" stroke-width="2.5" stroke="'+color+'" '+(i?'stroke-dasharray="5 2"':'')+' d="'+d+'"/>'
+ });
+ $('chart').innerHTML=svg+'</svg>';
+ $('view').innerHTML=results.map(d=>'<option>'+d.label+'</option>').join('');$('view').selectedIndex=results.length-1;
+ $('index').max=c.n;$('index').value=1;usage()
+}
+const active=()=>results[$('view').selectedIndex];
+function usage(){
+ const r=active().rows,m=new Map;
+ for(let x of r)for(let id of new Set(x.used)){if(!m.has(id))m.set(id,[]);m.get(id).push(x.floor)}
+ table('usage',['途中取得','取得した試行','平均階'],[...m].sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>[k,v.length,fix(avg(v))]));
+ if(!m.size)$('usage').textContent='途中の取得なし'
+}
+function replay(i){
+ const d=active();check(Number.isInteger(i)&&i>=0&&i<d.rows.length,'試行番号は1～'+d.rows.length+'で指定してください。');
+ $('index').value=i+1;const target=d.rows[i];
+ const showTrace=r=>{
+ check(r.floor===target.floor&&r.turns===target.turns&&r.end===target.end,'再現結果の不一致を検出しました。');
+ currentLog=r;const a=r.log;
+ $('info').textContent=d.label+' ／ #'+(i+1)+'　シード '+r.seed+' ・ '+r.floor+'F ・ '+reasons[r.end]+'　各行を選ぶと盤面を確認できます。';
+ table('timeline',['階','提示された3択','取得','記録'],a.map(t=>[t[0]+'F',t[2],t[3],t[4]]));
+ function focus(j){
+  let [floor,enemy,pool,taken,note,hand,lv,hp,max,atk,combo,b,turns]=a[j];
+  qa('#timeline tbody tr').forEach((row,k)=>row.classList.toggle('chosen',k===j));
+  $('focusDesc').textContent=floor+'F　'+enemy+'　'+turns+'手　'+taken+'\nHP '+hp.toLocaleString()+' / '+max.toLocaleString()+'　攻撃 '+atk.toLocaleString()+'　コンボ '+combo+'\n手札　'+hand+'\n'+levels.map((k,i)=>name(k)+' '+lv.split(' / ')[i]).join('　');
+  $('snapshot').innerHTML=b.map(v=>'<div style="background:'+(v?'hsl('+Math.max(5,48-4*Math.log2(v))+' 85% '+Math.max(58,96-3*Math.log2(v))+'%)':'#e6edf0')+';font-size:'+(v>=10000?10:15)+'px">'+(v||'')+'</div>').join('')
+ }
+ $('timeline').onclick=e=>{let row=e.target.closest('[data-i]');if(row)focus(+row.dataset.i)};
+ focus(Math.min(1,a.length-1));$('timeline').scrollTop=0;$('logCsv').disabled=false;
+ msg('計測完了　'+d.label+' '+d.rows.length.toLocaleString()+'回。'+(r.miss?'この試行で適用できなかった指定が '+r.miss+' 件あります。':'履歴に試行 #'+(i+1)+' を表示中。'),!!r.miss);
+ if(d.rows.length===1&&innerWidth<940)$('review').scrollIntoView()
+ };
+ $('logCsv').disabled=true;
+ if(target.log.length)showTrace(target);else{let out={cfg:d.cfg,rows:[]};execute([{out,first:i,count:1}],true,()=>showTrace(out.rows[i]))}
+}
+$('view').onchange=safe(()=>{usage();replay(+$('index').value-1)});
+$('replay').onclick=safe(()=>replay(+$('index').value-1));
+for(let k of ['best','worst'])$(k).onclick=safe(()=>replay(active().rows.reduce((a,b)=>(a.floor-b.floor)*(k==='best'?1:-1)>=0?a:b).index));
+function csv(n,rs){save(n+'.csv','\ufeff'+rs.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'))}
+$('csv').onclick=()=>csv('lab_runs',[['条件','試行','シード','到達階','理由','手数','5枚到達階','手札','取得順','指定未達','生贄消費階','最高コンボ','平均ダメージ','増殖','開始階','終了階','AI','操作ms'],...results.flatMap(d=>d.rows.map(r=>[d.label,r.index+1,r.seed,r.floor,reasons[r.end],r.turns,r.fullAt||'',r.deck,r.used.join(' / '),r.miss,r.lost.join(' / '),r.peak,r.damage,d.cfg.spread?'全マス':'3枚',d.cfg.start,d.cfg.cap,d.cfg.ai,d.cfg.ms]))]);
+$('logCsv').onclick=()=>csv('lab_trace_'+currentLog.seed,[['階','敵','候補','取得','記録','手札',levels.map(name).join(' / '),'HP','最大HP','攻撃','コンボ','盤面','手数'],...currentLog.log]);
+function tab(legacy){$('main').hidden=legacy;$('legacy').hidden=!legacy;$('home').classList.toggle('active',!legacy);$('classic').classList.toggle('active',legacy);if(legacy&&!$('legacy').srcdoc)$('legacy').srcdoc="\u003c!doctype html>\u003chtml lang=\"ja\">\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003ctitle>2048 • カード研究室\u003c/title>\n\u003cstyle>\n*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#172942;font:14px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1210px;margin:auto;padding:24px 3%}header,.line,.keys{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{background:#10263e;color:white;padding:22px max(3%,calc((100% - 1136px)/2))}h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:18px}small,.sub,details{color:#586a80;font-size:12px}header small{color:#8de0cc;letter-spacing:2px;font-weight:bold}section,details{background:white;border:1px solid #dde4e9;border-radius:15px;padding:18px;margin-bottom:15px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #d4dee5;border-radius:8px;padding:7px 10px;max-width:100%;cursor:pointer}button:hover,select:hover{border-color:#118679}button:disabled{opacity:.55}header button,#go{background:#156859;color:white;border-color:transparent;font-weight:bold}header button{background:#21405a}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;align-items:end}label{font-size:12px;font-weight:600}input,select{display:block;width:100%;font-size:14px;margin-top:4px}summary{cursor:pointer;font-weight:bold}details p{margin-top:8px}#status{margin:12px 0 5px;color:#116858}progress{width:100%;accent-color:#108879}.grid{display:grid;grid-template-columns:1.32fr 1fr;gap:14px;align-items:start}.side{position:sticky;top:10px}.keys{justify-content:flex-start;font-size:12px;margin:8px 0}.keys b:before{content:\"\";display:inline-block;height:9px;width:9px;margin-right:5px;border-radius:50%;background:currentColor}.a{color:#2071b5}.b{color:#ae550c}.c{color:#65768c}.row{border:none;display:grid;grid-template-columns:1fr 2.1fr 52px 52px;align-items:center;gap:7px;width:100%;padding:9px 7px;text-align:right;border-bottom:1px solid #eef1f4;font-weight:600}.row>:first-child{text-align:left}.row[aria-pressed=true]{background:#e1f4ef;color:#07564b}.row:hover{background:#eff6f8}.tracks{position:relative}.tracks i{display:block;height:7px;border-radius:2px;margin:3px 0}.tracks:after{content:\"\";position:absolute;top:0;bottom:0;left:var(--base);border-left:1px dashed #374963}.line select{width:auto}svg{display:block;width:100%;margin:8px auto}table{border-collapse:collapse;width:100%;font-size:13px;text-align:right;white-space:nowrap}th,td{padding:6px;border-bottom:1px solid #e5ebee}th:first-child,td:first-child{text-align:left}#picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:12px 0}[hidden]{display:none!important}.scroll{overflow:auto}#matrix td{min-width:52px;text-align:center}#matrix th{background:#fff;position:sticky;left:0}#matrix thead th{writing-mode:vertical-rl}#matrix{font-size:12px}#effect{border-left:3px solid #e69b46;padding-left:10px;margin-top:12px}.sub{margin:8px 0}#summary{font-weight:600;margin-bottom:10px}.wide{grid-column:span 2}\n@media(max-width:820px){.grid{display:flex;flex-direction:column}.grid section{width:100%}.side{position:static}section{padding:12px}.row{font-size:12px;grid-template-columns:74px 1fr 40px 40px;padding:8px 3px;gap:3px}.wide{grid-column:1/-1}main{padding:12px 2%}h1{font-size:19px}}\n\u003c/style>\n\u003cheader>\u003cdiv>\u003csmall>2048 ROGUELIKE　 /　 V58\u003c/small>\u003ch1>カード研究室\u003c/h1>\u003c/div>\u003cbutton id=\"csv\">結果をCSV保存 ↓\u003c/button>\u003c/header>\n\u003cmain>\u003csection>\u003cdiv class=\"line\">\u003ch2>シミュレーション\u003c/h2>\u003cdiv>\u003cbutton id=\"preset\">初期装備の結果\u003c/button> \u003cbutton id=\"real\">3F取得の結果\u003c/button>\u003c/div>\u003c/div>\n\u003cp class=\"sub\">5枠に装備する19種が対象。保存済みの2条件は各1,000試行。設定を変えたら「計測開始」を押してください。\u003c/p>\n\u003cform id=\"setup\">\n\u003clabel class=\"wide\">比較対象\u003cselect id=\"mode\">\u003coption>全カード単体 ＋ カードなし\u003c/option>\u003coption>自由編成（最大5枚）\u003c/option>\u003coption>2枚の相性・通常\u003c/option>\u003coption>2枚の相性・強化\u003c/option>\u003c/select>\u003c/label>\n\u003clabel>取得タイミング\u003cselect id=\"late\">\u003coption>開始時\u003c/option>\u003coption>3F取得・5F強化\u003c/option>\u003c/select>\u003c/label>\n\u003clabel>操作AI\u003cselect id=\"ai\">\u003coption>初級・ランダム\u003c/option>\u003coption selected>中級・合体優先\u003c/option>\u003coption>上級・先読み\u003c/option>\u003coption>超上級・敵対応\u003c/option>\u003c/select>\u003c/label>\n\u003clabel>条件ごとの試行数\u003cinput id=\"n\" type=\"number\" min=\"1\" max=\"10000\" required>\u003c/label>\n\u003clabel>操作間隔（ms）\u003cinput id=\"ms\" type=\"number\" min=\"50\" max=\"5000\" step=\"50\" required>\u003c/label>\n\u003clabel>乱数シード\u003cinput id=\"seed\" type=\"number\" min=\"0\" max=\"4294967295\" required>\u003c/label>\n\u003clabel>開始階\u003cinput id=\"start\" type=\"number\" min=\"1\" max=\"99\" required>\u003c/label>\n\u003clabel>終了階\u003cinput id=\"cap\" type=\"number\" min=\"2\" max=\"150\" required>\u003c/label>\n\u003clabel>初期HP\u003cinput id=\"hp\" type=\"number\" min=\"1\" max=\"1000000000\" required>\u003c/label>\n\u003clabel>基礎攻撃力\u003cinput id=\"atk\" type=\"number\" min=\"1\" max=\"1000000000\" required>\u003c/label>\n\u003clabel>偶数階の報酬\u003cselect id=\"blue\">\u003coption>スキップ\u003c/option>\u003coption>青スキル固定順\u003c/option>\u003c/select>\u003c/label>\n\u003cbutton id=\"go\">計測開始 ▶\u003c/button>\u003cbutton type=\"button\" id=\"stop\" hidden>計測を中止\u003c/button>\n\u003c/form>\u003cdiv id=\"picks\" hidden>\u003c/div>\u003cdiv id=\"status\" role=\"status\">\u003c/div>\u003cprogress hidden id=\"meter\">\u003c/progress>\n\u003c/section>\n\u003cdiv id=\"summary\">\u003c/div>\u003csection id=\"pairs\" hidden>\u003c/section>\n\u003cdiv class=\"grid\">\u003csection>\u003cdiv class=\"line\">\u003ch2>平均到達階層\u003c/h2>\u003cselect id=\"sort\">\u003coption>通常順\u003c/option>\u003coption>強化順\u003c/option>\u003coption>強化の伸び順\u003c/option>\u003c/select>\u003c/div>\n\u003cdiv class=\"keys\">\u003cb class=\"a\">通常\u003c/b>\u003cb class=\"b\">強化\u003c/b>\u003cspan>破線はカードなし\u003c/span>\u003c/div>\n\u003cp class=\"sub\" id=\"scale\">\u003c/p>\u003cdiv id=\"ranking\">\u003c/div>\u003c/section>\n\u003csection class=\"side\" id=\"side\">\u003cdiv class=\"line\">\u003ch2 id=\"title\">\u003c/h2>\u003cselect id=\"focus\">\u003c/select>\u003c/div>\u003cdiv id=\"effect\" class=\"sub\">\u003c/div>\n\u003ch3>階層別の到達率\u003c/h3>\u003cdiv class=\"keys\">\u003cb class=\"c\">なし\u003c/b>\u003cb class=\"a\">通常\u003c/b>\u003cb class=\"b\">強化\u003c/b>\u003c/div>\n\u003cdiv id=\"chart\">\u003c/div>\u003cdiv class=\"scroll\" id=\"stats\">\u003c/div>\u003cp class=\"sub\">平均ダメージは合体攻撃1ヒットあたり（余剰分を含む）。コンボは移動後の全手平均。終了階到達は死亡に含めません。\u003c/p>\u003c/section>\u003c/div>\n\u003cdetails open>\u003csummary>検証条件と読み方\u003c/summary>\n\u003cp>本体 v58 の移動・戦闘・スキル処理を使用。各試行は同じシードの初期タイル2枚で開始。行動や抽選回数が変わると以後の乱数の使われ方も変わります。開始階を上げた場合、敵の能力のみその階まで進めます。\u003c/p>\n\u003cp>開始時モードは最初から指定カードを所持。強化は通常の取得処理後に有効化。3F取得は1Fから始め、3Fで通常版、強化条件のみ5Fで強化。到達前の死亡も集計します。複数枚は一覧順で同時に付与する仮想条件です。実際の抽選や交換は行いません。\u003c/p>\n\u003cp>通常は以後の報酬をスキップ。青スキル固定順は、開始後の偶数階で生命力強化・基礎強化・コンボ延長・再生・コンボ強化を2Fを起点に循環付与します。増殖はスキップでも発動します。\u003c/p>\n\u003cp>初級は有効手からランダム、中級は合体数と値を優先。上級は最大タイルの角配置・隣接ペアと次の一手を評価。超上級はさらにハンターと魔術師の標的を考慮。先読みは2タイル出現を1か所または最大3か所で仮定。コンボは50ms刻み、演出と選択時間は除外します。\u003c/p>\n\u003cp>到達階は死亡した階を含みます。終了階または3,000手で打ち切り。打ち切りが多い条件は上限を上げて再計測してください。強欲は取得時の最大タイル、ギャンブラーはコンボ維持に大きく左右されます。順位はこの設定での比較です。\u003c/p>\u003c/details>\n\u003c/main>\u003cscript id=\"engine\" type=\"text/plain\">const upgrades={\nsacrifice:['さらなる生贄はあなたを不死にする','A further sacrifice grants immortality.','致死ダメージ時に基礎攻撃力が2倍。手詰まり時はこのカードを消費し、盤面・ウロボロス・コンボを初期化して復活。次回は通常版。','Double base ATK on lethal damage. When stuck, consume this card to reset the board, Ouroboros and combo. It returns unenhanced.'],\nberserker:['痛みが闘争心を掻き立てる','Pain fuels the fight.','受けたダメージを基礎攻撃力に加算。HP75%以下の与ダメージが3倍に。','Add damage taken to base ATK. Damage at 75% HP or less rises to 3×.'],\nchainCannon:['連鎖、連鎖、連鎖','Chain, chain, chain.','追加攻撃の回数が合体数と同じになる。','Gain one extra attack per merge.'],\noverreaction:['破壊的反応を観測','Destructive reaction detected.','発動時の与ダメージが10倍に。','Damage rises to 10× on activation.'],\nmultiplication:['世界を数字で埋め尽くせ','Fill the world with numbers.','増殖前に最小値のタイルをすべて2倍にする。','Double all minimum-value tiles before copying them.'],\ndependence:['もっと……もっと！','More… more!','発動時に基礎攻撃力がさらに1%上昇。コンボ受付時間の減少量が半減。','Gain another 1% base ATK per trigger. Halve the combo timer penalty.'],\nembryo:['膨れ上がった細胞はあなたの傷をも治す','Swelling cells mend your wounds.','発動時にコンボ数×コンボ倍率分のHPを回復。','Heal for combo count × combo multiplier on activation.'],\nblessing:['あいつにも同じ痛みを','Let them feel it too.','毎ターンの自傷が最大HPの4%に増加。敵も毎ターン最大HPの2%を失う。','Self-damage rises to 4% of max HP per turn. Enemies lose 2% of their max HP each turn.'],\nbackwater:['もっと追い込め','Push me further.','戦闘開始時のHPが10%に。敵から受けるダメージを通常の30%に軽減。','Start battles at 10% HP. Take 30% of normal enemy damage.'],\nemperor:['朕が国家なり','I am the state.','最大値と同じタイルでも発動。対象を1枚作るごとに盤面の合計値を基礎攻撃力に加算。','Matching the maximum also triggers the effect. Add the board total to base ATK per qualifying tile.'],\ngrudge:['募る','It festers.','受けたダメージを基礎攻撃力に加算。','Add damage taken to base ATK.'],\nhunger:['飢餓の民よ','O starving masses.','与ダメージの倍率が空きマスの数×0.4になる。','Damage multiplier becomes the number of empty spaces × 0.4.'],\nmummy:['ミイラ取り','Into the tomb.','移動後、同じ数字を1組自動合体。自動合体だけでも、通常合体と同時でも、生成は合計1枚。自動合体による追加攻撃はない。','Auto-merge one matching pair after moving. Spawn just one tile per turn with any merges, even if only the auto-merge occurs. No extra attack.'],\ngreed:['持ち得ないものが欲しいのだ','I want what I cannot have.','発動時にもう1枚消し、コンボ倍率をさらに1.03倍にする。','Consume one more tile per trigger for an additional 1.03× combo multiplier.'],\naccumulation:['溜めて溜めて放つ','Charge, charge, release.','攻撃せずに移動するたび、次の攻撃が2倍、3倍、4倍…と強くなる。','Each consecutive move without attacking boosts the next attack to 2×, 3×, 4× and so on.'],\ngambler:['俺の魂を賭けよう','I wager my soul.','抽選倍率をそれぞれ2乗し、0.01倍・0.25倍・1倍・4倍・9倍に変更。','Square each multiplier. Possible rolls become 0.01×, 0.25×, 1×, 4× and 9×.'],\ncolored:['苦行の果てにあなたは大いなる力を手に入れた','From hardship comes great power.','被ダメージの固定を解除。与ダメージが常に10倍に。','Remove the fixed incoming damage effect. Always deal 10× damage.'],\nextraction:['抽出中……','Extracting…','タイルが出現するターンの与ダメージが1.5倍に。','Deal 1.5× damage on tile-spawn turns.'],\nhero:['勇ましく、美しい','Brave and beautiful.','毎ターン、基礎攻撃力が1%上昇。','Gain 1% base ATK each turn.']\n};\nconst enemies=[\n {name:'ゴブリン',type:'goblin'},\n {name:'スライム',type:'slime'},\n {name:'オーガ',type:'ogre'},\n {name:'ゴーレム',type:'golem'},\n {name:'ハンター',type:'hunter'},\n {name:'魔術師',type:'mage'}\n];\nfunction encounter(n){\n const last=Math.min(Math.floor(n/10),enemies.length-1);\n const offset=n-last*10;\n return {foe:enemies[(last+offset)%(last+1)],debut:last>0&&offset===0};\n}\n\nconst defs=[\n['生贄','致死ダメージを受けたとき、盤面の最大値のタイルを1つを生贄にして復活。','sacrifice','card'],\n['マジシャン','コンボ倍率2倍。コンボ受付時間60%減少。','magician','repeat'],\n['狂戦士','HPが75%以下なら与ダメージ2倍。','berserker','card'],\n['連鎖砲','同時に3合体で攻撃を追加1回、5合体でさらに追加1回攻撃。','chainCannon','card'],\n['過剰反応','そのターン生まれた数字に前ターンの最大値以上があればダメージ3倍。','overreaction','card'],\n['増殖','スキル選択後（スキップ時も含む）、その時点の最小タイルを空きマスに最大3枚生成。','multiplication','card'],\n['依存','コンボ中、毎ターン基礎攻撃力+6。コンボ受付時間微減。','dependence','card'],\n['胚','1ターンの合体数だけコンボ増加。スキルが発動するたびコンボ受付時間増加。','embryo','card'],\n['呪福','毎ターン基礎攻撃力を6%上昇し、その度に最大体力の2%のダメージを受ける。','blessing','card'],\n['背水','戦闘開始時、HPを半分にする。与えるダメージを最大HP÷現在HP÷2倍する。','backwater','card'],\n['帝王','盤面の最大値を基礎攻撃力に加算する。','emperor','card'],\n['恨み','ダメージを受けるたび基礎攻撃力1%上昇。','grudge','card'],\n['空腹','与えるダメージを空きマスの数×0.25倍にする。','hunger','card'],\n['ミイラ','与えるダメージ2倍。何組合体しても生成は1ターンに1枚。合体せず、合体可能な組もないときは最小タイルを1枚生成。','mummy','card'],\n['強欲','習得時の最大タイルを超えたタイルを消し、コンボ倍率を1.03倍する。','greed','card'],\n['蓄積','攻撃しなかったターン、基礎攻撃力1%上昇。','accumulation','card'],\n['ギャンブラー','与えるダメージを0.1倍から3倍にする。コンボが多いほど高い倍率が出やすくなる','gambler','card'],\n['色眼鏡','敵から受けるダメージを常に最大HPの二分の一にする（切り上げ）。','colored','card'],\n['色欲','ランダムなタイルを3つ選んで2倍にし、その後、盤面のタイルからランダムに1つ消す。','lust','repeat'],\n['抽出','通常のタイル生成は2回に1回になるが、出るタイルの値が4倍になる。強欲の基準値も4倍。','extraction','card'],\n['ウロボロス','現在の最大と最小のタイルを全破壊。以後、破壊した最小以下のタイルは出現しない。','ouroboros','repeat'],\n['キノコ','現在の最小のタイルを全て2倍。','mushroom','repeat'],\n['悪魔の契約','盤面にある全てのタイルを2倍にし、青色のレベルアップスキルを1つLv0にする。','devil','repeat'],\n['混沌','次の戦闘のみ、新タイルは盤面のタイルのどれかになり、毎ターン2個出現＋1個消滅。','chaos','repeat'],\n['弱者','最大HPを半分にし、減った最大HPの半分を基礎攻撃力に加える。','weakling','repeat'],\n['錬金術師','取得時、最小値を全て消し、消した合計を基礎攻撃力へ加算する。','alchemist','repeat'],\n['反転','取得時、盤面の最大値と最小値を入れ替える。','reversal','repeat'],\n['暴食','取得時、最大のタイルを1つ消し、その値の1.2倍を基礎攻撃力へ加える。','gluttony','repeat'],\n['死神','敵HPが半分、敵の攻撃力を2倍になる。','reaper','repeat'],\n['爆弾','取得時、最大のタイルだけ残して消滅。消した分の合計の2倍を基礎攻撃力に加算する。','bomb','repeat'],\n['勇者','被ダメージ1.3倍。毎ターンコンボ倍率+0.01。','hero','card'],\n['洗浄','最小タイルをランダムで2つ破壊し、破壊した数字の合計をコンボ数に追加する。','cleanse','repeat'],\n['再生','Lv1で毎ターン2回復。Lvごとに回復量2倍。','regen','level'],\n['生命力強化','最大HPを1.6倍して10を加え、上から2桁を残して切り上げる。','maxHp','level'],\n['コンボ延長','Lvごとにコンボ受付時間大幅増加','comboTime','level'],\n['基礎強化','現在の基礎攻撃力を1.2倍。','baseUp','level'],\n['コンボ強化','コンボ倍率の上昇量+0.03。','comboUp','level'],\n['憤怒','現在のコンボ倍率の半分を基礎攻撃力に掛ける。コンボ受付時間・コンボ倍率・コンボ数を初期値に戻す。','anger','repeat']\n];\nconst cards=defs.filter(d=>d[3]==='card').map(([name,desc,id])=>({name,desc,id,plus:upgrades[id][2]}));\nconst nothing=()=>{},wisps=nothing,soft=nothing,queueTileEffect=nothing,queueBoardDiff=nothing,sacrificeFx=nothing,rebirth=nothing,noise=nothing,greedyLights=nothing,render=nothing,setLog=nothing,best=nothing,showTravel=nothing,collectTravel=nothing,ensureAudio=nothing,startTimer=nothing,comboVisual=nothing,ascend=nothing,bubble=nothing,curseFlash=nothing,gamblerFlash=nothing,playGamblerBadSound=nothing,playComboSound=nothing,gamblerJackpotVisual=nothing,playGamblerJackpotSound=nothing,playHitSound=nothing,whoosh=nothing,enemyDefeatVisual=nothing,playEnemyDefeatSound=nothing,shake=nothing,playPlayerHitSound=nothing,clearInterval=nothing,setTimeout=nothing,fmt=String,fmtDamage=String,$=nothingNode,currentLang='ja',playing=false;\nfunction nothingNode(){return {}}\nfunction simulate(cfg,load,seed){\nlet now=1,ended='',turns=0,hits=0,dmg=0,combos=0;\nconst Date={now:()=>now};\nfunction rand(){seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}\nfunction gameOver(){ended=playerHp\u003c=0?'hp':'board'}\nconst unlocked=new Set();\nconst up=id=>unlocked.has(id)&&owned(id);\nlet offers=null,charge=0,spreadPending=false,armed=false;\nconst pick=a=>a[Math.floor(rand()*a.length)];\nconst indices=pred=>board.map((v,i)=>pred(v)?i:-1).filter(i=>i>=0);\nfunction crown(created,oldMax){\n best('tile',Math.max(0,...created));\n if(!up('emperor'))return;\n const n=created.filter(v=>v>0&&v>=oldMax).length;\n if(!n)return;\n const bonus=n*board.reduce((a,v)=>a+v,0);\n emperorBonus+=bonus;baseAttack+=bonus;\n wisps($('atk').parentElement,'#ffe798');\n wisps($('board'),'#ffe798');\n soft(660,.22);\n}\nfunction autoPair(){\n const vals=[...new Set(board.filter(v=>v&&board.indexOf(v)!==board.lastIndexOf(v)))];\n if(!vals.length)return;\n const v=pick(vals),ids=indices(x=>x===v),a=pick(ids),b=pick(ids.filter(i=>i!==a)),mx=Math.max(...board);\n board[a]=0;board[b]*=2;turnNewTiles.push({i:b,v:board[b]});\n queueTileEffect([b],'up');crown([board[b]],mx);soft(190,.1);return true;\n}\nfunction spread(){\n if(!spreadPending)return;\n spreadPending=false;\n if(!skills.multiplication||!board.some(Boolean))return;\n const before=board.slice(),min=Math.min(...board.filter(Boolean));\n const ids=indices(v=>v===min),free=indices(v=>!v);\n const enhanced=up('multiplication');\n if(enhanced)ids.forEach(i=>board[i]*=2);\n const value=min*(enhanced?2:1)*(skills.extraction?4:1);\n if(value>minSpawnValue)for(let k=0;k\u003c3&&free.length;k++){\n   const i=free.splice(Math.floor(rand()*free.length),1)[0];board[i]=value;\n }\n turnNewTiles=[];recordRaised(before);queueBoardDiff(before,board);\n crown(turnNewTiles.map(t=>t.v),Math.max(...before));processEmperor();triggerGreed();ensureBoardNotEmpty();soft(494,.13);\n}\nfunction hurt(d,enemyHit){\n if(d\u003c=0)return;\n playerHp=Math.max(0,playerHp-d);\n if(enemyHit&&skills.grudge)baseAttack*=1.01;\n baseAttack+=d*(Number(up('berserker'))+Number(up('grudge')));\n if(playerHp>0||!skills.sacrifice)return;\n const v=board.filter(Boolean);\n if(up('sacrifice'))baseAttack*=2;\n if(v.length\u003c3)return;\n const m=Math.max(...v),i=board.indexOf(m);\n if(up('sacrifice'))sacrificeFx(i);\n board[i]=0;playerHp=Math.min(maxHp,m);\n setLog('生贄！ '+fmt(m)+'を犠牲に復活！','Sacrifice! Revived by sacrificing '+fmt(m)+'!');\n}\nfunction rescue(){\n if(!up('sacrifice')||playerHp\u003c=0||canMoves())return false;\n combo=0;deadline=0;frozenRemaining=0;clearInterval(timerId);timerId=null;\n skills.sacrifice=false;unlocked.delete('sacrifice');\n board=empty();skills.ouroboros=0;minSpawnValue=0;greedUroborosUsed=false;\n mageTarget=hunterTarget=-1;pendingTileEffects=[];turnNewTiles=[];\n spawnTileAt(0);spawnTileAt(15);previousMax=Math.max(...board);\n rebirth();setLog('生贄を消費し、盤面を再生。コンボをリセット！','Sacrifice consumed. Board restored and combo reset.');\n return true;\n}\nfunction prime(){\n armed=up('extraction')&&(skills.chaos||skills.mummy||spawnCount%2===0);\n if(armed)noise(.045,3100,.095);\n}\nconst S=4;\nconst initialHp=50;\nlet board=[],playerHp=initialHp,maxHp=initialHp,floor=1,score=0,enemy=null,baseAttack=5,combo=0,heroBonus=0,greedMultiplier=1,embryoTimeBonus=0,deadline=0,timerId=null,canMove=false,touch=null,previousMax=0,minSpawnValue=0,audioCtx=null,enemyTurn=0,mageTarget=-1,hunterTarget=-1,emperorBonus=0,freezeStarted=0,spawnCount=0,paused=false,greedRecord=0,turnNewTiles=[],greedUroborosUsed=false,pendingTileEffects=[];\n\nlet skills={regen:0,maxHp:0,comboTime:0,baseUp:0,comboUp:0,sacrifice:false,magician:false,ouroboros:false,mushroom:false,devil:false,chaos:false,weakling:false,berserker:false,chainCannon:false,overreaction:false,multiplication:false,dependence:false,embryo:false,blessing:false,backwater:false,emperor:false,grudge:false,hunger:false,mummy:false,greed:false,lust:false,accumulation:0,alchemist:0,reversal:0,gluttony:0,reaper:0,gambler:0,bomb:0,anger:0};\n\nlet hpWithoutVitality=initialHp,levelBaseUpFactor=1,frozenRemaining=0,angerComboMode=false;\nfunction level(id){return typeof skills[id]==='number'?skills[id]:(skills[id]?1:0)}\nfunction owned(id){return level(id)>0}\nfunction empty(){return Array(16).fill(0)}\n\nfunction spawnCandidates(){\n  // ここでは「実際に盤面へ出る値」を候補として返す。\n  // 抽出による×4を先に適用してから、ウロボロスの生成下限を判定する。\n  let boardValues=[...new Set(board.filter(Boolean))]\n    .map(v=>skills.extraction?v*4:v)\n    .filter(v=>v>minSpawnValue);\n  if(skills.chaos&&boardValues.length)return boardValues;\n\n  let normalBase=[2,2,2,2,2,2,2,2,2,4];\n  let normal=normalBase\n    .map(v=>skills.extraction?v*4:v)\n    .filter(v=>v>minSpawnValue);\n\n  if(normal.length)return normal;\n  if(skills.ouroboros&&minSpawnValue>0)return [minSpawnValue*2];\n  return normal\n}\n\nfunction spawnTileAt(i){\n  if(i\u003c0||i>=16||board[i])return false;\n  let c=spawnCandidates();\n  if(!c.length)return false;\n  let v=c[Math.floor(rand()*c.length)];\n  if(v\u003c=minSpawnValue)return false;\n  const mx=Math.max(...board);board[i]=v;crown([v],mx);\n  turnNewTiles.push({i,v});\n  return true\n}\n\nfunction addRandom(){\n  let chaos=!!skills.chaos;\n  let n=chaos?2:1;\n  for(let z=0;z\u003cn;z++){\n    spawnCount++;\n    if(!chaos&&skills.extraction&&spawnCount%2===0)continue;\n    let e=board.map((v,i)=>v?-1:i).filter(i=>i>=0);\n    if(!e.length)continue;\n    let i=e[Math.floor(rand()*e.length)];\n    spawnTileAt(i)\n  }\n}\n\nfunction canMerge(){\n  for(let r=0;r\u003c4;r++)for(let c=0;c\u003c4;c++){\n    let i=r*4+c;\n    if(!board[i])continue;\n    if(c\u003c3&&board[i]===board[i+1])return true;\n    if(r\u003c3&&board[i]===board[i+4])return true\n  }\n  return false\n}\n\nfunction addMummyMergeTile(){\n  let e=board.map((v,i)=>v?-1:i).filter(i=>i>=0);\n  if(!e.length)return false;\n  let i=e[Math.floor(rand()*e.length)];\n  return spawnTileAt(i)\n}\n\nfunction spawnMummyMinTile(){\n  let vals=board.filter(Boolean),e=board.map((v,i)=>v?-1:i).filter(i=>i>=0);\n  if(!vals.length||!e.length)return false;\n  let v=Math.min(...vals);\n  if(v\u003c=minSpawnValue)return false;\n  let i=e[Math.floor(rand()*e.length)];\n  const oldMax=Math.max(...board);board[i]=v;crown([v],oldMax);\n  turnNewTiles.push({i,v,mummy:true,noExtraction:true});\n  return true\n}\n\nfunction removeRandom(){\n  let e=board.map((v,i)=>v?i:-1).filter(i=>i>=0);\n  if(e.length)board[e[Math.floor(rand()*e.length)]]=0\n}\n\nfunction ensureBoardNotEmpty(){\n  if(board.some(v=>v))return false;\n  let i=Math.floor(rand()*16);\n  if(!spawnTileAt(i)){\n    let fallback=minSpawnValue>0?minSpawnValue*2:2;\n    board[i]=fallback;\n    turnNewTiles.push({i,v:fallback})\n  }\n  return true\n}\n\nfunction processEmperor(){\n  if(!skills.emperor||up('emperor'))return 0;\n  let vals=board.filter(Boolean),mx=vals.length?Math.max(...vals):0;\n  if(mx>previousMax){\n    baseAttack+=mx;\n    emperorBonus+=mx;\n    previousMax=mx;\n    return mx\n  }\n  return 0\n}\n\nfunction recordRaised(before){\n  for(let i=0;i\u003c16;i++){\n    let b=before[i]||0,v=board[i]||0;\n    if(v>b)turnNewTiles.push({i,v,raised:true})\n  }\n}\n\nfunction triggerGreed(){\n  if(!skills.greed)return 0;\n  let removed=0,removedValues=[],seen=new Set();\n  for(let x of turnNewTiles){\n    if(seen.has(x.i))continue;\n    let v=board[x.i]||0;\n    if(!x.greedSafe&&x.v>greedRecord&&v>greedRecord){\n      board[x.i]=0;\n      removed++;\n      removedValues.push(v);\n      seen.add(x.i)\n    }\n  }\n  if(removed&&up('greed')){\n    const targets=indices(Boolean);\n    const count=Math.min(removed,targets.length);\n    for(let j=0;j\u003ccount;j++){\n      const i=targets.splice(Math.floor(rand()*targets.length),1)[0];\n      seen.add(i);board[i]=0;removed++;\n    }\n    seen.forEach(greedyLights);soft(880,.12);\n  }\n  if(removed){\n    greedMultiplier*=Math.pow(1.03,removed);\n    setLog(`強欲！基準値${fmt(greedRecord)}を超えた増加タイルを${removed}個消去、コンボ倍率×${Math.pow(1.03,removed).toFixed(2)}`,`Greed! Removed ${removed} boosted tile${removed===1?'':'s'} above threshold ${fmt(greedRecord)}. Combo ×${Math.pow(1.03,removed).toFixed(2)}`);\n    render()\n  }\n  return removed\n}\n\nfunction reducedTile(v,divisor){\n const result=Math.floor(v/divisor);\n return result>minSpawnValue&&result>=(skills.extraction?8:2)?result:0;\n}\nfunction spawnEnemy(){\n  let {foe:t,debut}=encounter(floor),\n      hp=floor===1?1000:Math.round(enemy.maxHp*(floor>100?floor/50:1.4)),\n      atk=3;\n\n  if(skills.backwater)playerHp=up('backwater')?Math.max(1,maxHp/10):maxHp/2;\n\n  for(let f=2;f\u003c=floor;f++){\n    if(f\u003c=100){\n      if(f%10===1)atk=Math.round(atk*1.5);\n      if(f%50===0)atk*=f/5;\n      else atk+=1\n    }else{\n      atk*=1.2;\n      if(f%10===0)atk*=1.7;\n    }\n  }\n\n  if(t.type==='ogre')atk*=1.5;\n  enemy={name:t.name,hp,maxHp:hp,atk,type:t.type,debut};\n\n  if(skills.reaper)enemy.atk*=Math.pow(2,level('reaper'));\n\n  enemyTurn=0;\n\n}\n\nfunction timeLimit(){\n  let t=1900+skills.comboTime*300-Math.max(0,combo-1)*240-(up('dependence')?5:skills.dependence*10)-skills.gambler*30;\n  if(skills.magician)t*=.4;\n  t+=embryoTimeBonus;\n  return Math.max(0.01,t)\n}\n\nfunction mult(){\n  let comboGain=angerComboMode?.03:(.08+skills.comboUp*.03);\n  let m=(1+Math.max(0,combo-1)*comboGain+heroBonus)*greedMultiplier;\n  if(skills.magician)m*=2;\n  return m\n}\n\nfunction slide(a,rev){\n  const travel=[],index=i=>rev?3-i:i;\n  const occupied=a.map((v,i)=>index(i)).filter(i=>a[i]);\n  let x=rev?[...a].reverse():[...a],c=x.filter(Boolean),r=[],g=[],m=[];\n  for(let i=0;i\u003cc.length;i++){\n    const to=index(r.length);\n    travel.push({from:occupied[i],to});\n    if(i+1\u003cc.length&&c[i]===c[i+1]){\n      travel.push({from:occupied[i+1],to});\n      r.push(c[i]*2);\n      g.push(c[i]*2);\n      m.push(r.length-1);\n      i++\n    }else r.push(c[i])\n  }\n  while(r.length\u003c4)r.push(0);\n  if(rev)m=m.map(i=>3-i);\n  return {v:rev?r.reverse():r,g,m,travel}\n}\n\nfunction move(dir){\n  if(!canMove||paused)return;\n  ensureAudio();\n\n  let before=board.slice(),g=[],paths=[];\n  function paintMove(){render();showTravel($('board'),paths,before)}\n  turnNewTiles=[];\n\n  for(let l=0;l\u003c4;l++){\n    let idx=[];\n    for(let k=0;k\u003c4;k++)idx.push((dir==='left'||dir==='right')?l*4+k:k*4+l);\n    let r=slide(idx.map(i=>board[i]),dir==='right'||dir==='down');\n    collectTravel(paths,idx,r);\n    idx.forEach((i,k)=>board[i]=r.v[k]);\n    r.m.forEach(k=>{if(r.v[k])turnNewTiles.push({i:idx[k],v:r.v[k]})});\n    g.push(...r.g)\n  }\n\n  if(board.every((v,i)=>v===before[i]))return;\n  const merges=turnNewTiles.slice();\n  best('tile',Math.max(...board));\n  crown(g,Math.max(...before));\n  const autoMerged=up('mummy') && autoPair();\n  recordRaised(before);\n\n  if(mageTarget>=0){\n    let i=mageTarget;\n    if(board[i]!==0){\n      let next=reducedTile(board[i],2);\n      if(next){\n        board[i]=next;\n        queueTileEffect([i],'down'); queueTileEffect([i],'mage');\n        setLog('魔術師が指定したマスを半分にした！','The Mage halved the selected tile!')\n      }else{\n        board[i]=0;queueTileEffect([i],'mage');\n        setLog('魔術師の攻撃でタイルが消滅！','The Mage destroyed the tile!')\n      }\n      mageTarget=-1\n    }else mageTarget=-1\n  }\n\n  previousMax=Math.max(...before);\n\n  if(skills.chaos)removeRandom();\n\n  if(g.length){\n    if(skills.embryo){\n      embryoTimeBonus+=50;\n      combo+=g.length;\n      if(up('embryo'))merges.forEach(t=>ascend(t.i,t.v));\n    }else combo++;\n    deadline=Date.now()+timeLimit();\n    frozenRemaining=0;\n    startTimer();\n    comboVisual(combo);\n\n    if(skills.dependence&&combo>=2){baseAttack+=6;if(up('dependence'))baseAttack*=1.01}\n    if(up('embryo'))playerHp=Math.min(maxHp,playerHp+combo*mult());\n    processEmperor();\n\n    let sum=board.reduce((a,v)=>a+v,0),\n        h=skills.hunger?board.filter(v=>v===0).length*(up('hunger') ? 0.4 : 0.25):1,\n        damage=Math.floor(baseAttack*sum*mult()*h);\n\n    if(enemy.type==='golem'){\n      let cut=Math.min(1,1.2/Math.max(1,combo));\n      damage=Math.floor(damage*(1-cut))\n    }\n\n    const explosive=skills.overreaction&&g.some(v=>v>=previousMax);\n    if(explosive)damage*=up('overreaction')?10:3;\n    if(skills.mummy)damage*=2;\n    if(skills.berserker&&playerHp\u003c=maxHp*.75)damage*=up('berserker')?3:2;\n    if(up('colored'))damage*=10;\n    if(up('accumulation'))damage*=1+charge;\n    charge=0;\n    if(armed)damage*=1.5;\n    if(skills.backwater)damage*=maxHp/Math.max(1,playerHp)/2;\n\n    let gamblerMultiplier=1;\n    if(skills.gambler){\n      // Five fixed multipliers. The distribution shifts from low to high as Combo rises.\n      const gamblerPoints=[\n        [0,  [45,30,15, 8, 2]],\n        [5,  [38,26,15,12, 9]],\n        [10, [31,23,15,15,16]],\n        [15, [24,19,15,19,23]],\n        [20, [17,15,15,23,30]],\n        [25, [10,11,15,26,38]],\n        [30, [ 3, 7,15,30,45]]\n      ];\n      const c=Math.min(30,Math.max(0,combo));\n      let lo=gamblerPoints[0],hi=gamblerPoints[gamblerPoints.length-1];\n      for(let i=0;i\u003cgamblerPoints.length-1;i++){\n        if(c>=gamblerPoints[i][0]&&c\u003c=gamblerPoints[i+1][0]){lo=gamblerPoints[i];hi=gamblerPoints[i+1];break}\n      }\n      const span=hi[0]-lo[0], t=span?(c-lo[0])/span:0;\n      const weights=lo[1].map((v,i)=>v+(hi[1][i]-v)*t);\n      const roll=rand()*100;\n      let acc=0;\n      const values=[.1,.5,1,2,3];\n      for(let i=0;i\u003cvalues.length;i++){\n        acc+=weights[i];\n        if(roll\u003cacc){gamblerMultiplier=values[i];break}\n      }\n      damage*=up('gambler')?Math.round(gamblerMultiplier**2*100)/100:gamblerMultiplier;\n    }\n    damage=Math.max(0,Math.round(damage));\n\n    let attacks=up('chainCannon')?g.length*2:g.length+(skills.chainCannon&&g.length>=3?1:0)+(skills.chainCannon&&g.length>=5?1:0);\n\n    for(let i=0;i\u003cattacks;i++){\n      best('hit',damage);enemy.hp-=damage;\n      score+=damage;hits++;dmg+=damage;\n      if(enemy.hp\u003c=0)break\n    }\n\n    bubble(damage,'enemy',explosive&&up('overreaction'));\n    if(damage>0&&up('blessing'))curseFlash();\n    if(skills.gambler){\n      if(gamblerMultiplier===0.1){\n        gamblerFlash('dark');\n                playGamblerBadSound(0.1);\n      }else if(gamblerMultiplier===0.5){\n                playGamblerBadSound(0.5);\n      }else{\n        playComboSound(combo);\n        if(gamblerMultiplier===2){\n          gamblerFlash('white');\n                  }else if(gamblerMultiplier===3){\n          gamblerJackpotVisual();\n                    playGamblerJackpotSound();\n        }\n      }\n    }else{\n      playComboSound(combo);\n    }\n    if(up('mummy')){noise(.13,680,.125);soft(88,.15)}else playHitSound();\n    if(up('colored'))soft(1320,.15);\n    if(armed){noise(.12,1850,.11);soft(85,.09)}\n    if(up('chainCannon'))setTimeout(()=>soft(135,.09),60);\n    if(explosive&&up('overreaction'))noise(.18,460,.15);\n    triggerGreed();\n    setLog(`合体攻撃！ ${fmtDamage(damage)}ダメージ ×${attacks}回 / ${combo}コンボ`,`Merge attack! ${fmtDamage(damage)} damage ×${attacks} attacks / ${combo} Combo`)\n  }else{\n    if(skills.accumulation)baseAttack*=1.01;\n    if(up('accumulation')&&++charge\u003c=5)whoosh(charge);\n    setLog('スライド！','Slide!')\n  }\n\n  if(!skills.mummy){\n    addRandom()\n  }else if(g.length || autoMerged){\n    addMummyMergeTile()\n  }else if(!canMerge()){\n    spawnMummyMinTile()\n  }\n\n  processEmperor();\n\n  if(!g.length)triggerGreed();\n\n  if(ensureBoardNotEmpty()){\n    processEmperor();\n    setLog('盤面が空になったため、通常の出現ルールで数字を配置！','The board was cleared, so tiles were spawned using the normal rules!')\n  }\n\n  if(!board.every(v=>v===0)&&!canMoves()&&!rescue()){\n    paintMove();\n    gameOver();\n    return\n  }\n\n  if(up('hero'))baseAttack*=1.01;\n  if(up('blessing')){\n    baseAttack*=1.06;\n    hurt(Math.ceil(maxHp*.04),false);\n    if(enemy.hp>0){const drain=Math.ceil(enemy.maxHp*.02);best('hit',drain);enemy.hp-=drain;curseFlash()}\n    if(playerHp\u003c=0){paintMove();gameOver();return}\n  }\n  if(up('hero'))heroBonus+=.01;\n  if(enemy.hp\u003c=0){\n    canMove=false;\n    if(combo&&deadline&&!freezeStarted){freezeStarted=Date.now();frozenRemaining=Math.max(0,deadline-Date.now())};\n    paintMove();\n    playEnemyDefeatSound();\n    enemyDefeatVisual();\n    win();\n    return\n  }\n\n  enemyAttack();\n\n  if(skills.hero&&!up('hero'))heroBonus+=.01;\n\n  if(playerHp>0&&skills.blessing&&!up('blessing')){\n    baseAttack*=1.06;\n    hurt(Math.max(1,Math.ceil(maxHp*0.02)),false);\n  }\n\n  if(isDead()&&!rescue())gameOver();else if(canMove)prime();\n  paintMove()\n}\n\nfunction enemyAttack(){\n  let beforeEnemyAttack=board.slice();\n  enemyTurn++;\n  let action='';\n\n  if(enemy.type==='slime'&&enemyTurn%3===0){\n    let heal=Math.max(1,Math.floor(enemy.maxHp*.01));\n    enemy.hp=Math.min(enemy.maxHp,enemy.hp+heal);\n    let e=board.map((v,i)=>v?-1:i).filter(i=>i>=0);\n\n    if(e.length){\n      let splitValue=Math.min(...board.filter(Boolean));\n      if(splitValue>minSpawnValue){\n        let i=e[Math.floor(rand()*e.length)];\n        const oldMax=Math.max(...board);board[i]=splitValue;crown([splitValue],oldMax);\n        turnNewTiles.push({i,v:splitValue})\n      }\n      action=currentLang==='en'?`The Slime split! HP +${fmt(heal)}`:`スライムが分裂！HP+${fmt(heal)}`\n    }\n  }\n\n\n  let d=Math.max(1,Math.round(enemy.atk*(0.8+rand()*0.2)));\n\n\n  if(enemy.type==='mage'&&enemyTurn%2===0){\n    let ids=board.map((v,i)=>v?i:-1).filter(i=>i>=0),vals=board.filter(Boolean);\n    if(ids.length&&vals.length>1){\n      mageTarget=ids[Math.floor(rand()*ids.length)];\n      action=currentLang==='en'?'The Mage selected a tile to halve!':'魔術師が半分にするマスを指定した！'\n    }\n  }\n\n  if(enemy.type==='hunter'&&enemyTurn%6===1){\n    let vals=board.filter(Boolean);\n    if(vals.length){\n      hunterTarget=board.indexOf(Math.max(...vals));\n      action=currentLang==='en'?'The Hunter is taking aim!':'ハンターが狙いを定めた！'\n    }\n  }\n\n  if(enemy.type==='hunter'&&enemyTurn%6===0){\n    let i=hunterTarget;\n    if(i>=0)queueTileEffect([i],\"zero\");\n    if(i>=0&&board[i]>0){\n      let mx=board[i],next=reducedTile(mx,4);\n      if(next){\n        board[i]=next;\n        queueTileEffect([i],'down'); queueTileEffect([i],'hunter');\n        action=currentLang==='en'?`Hunter · 0 · ${mx} → ${next}`:`ハンター 残り0！ ${mx} → ${next}`\n      }else{\n        board[i]=0;queueTileEffect([i],'hunter');\n        action=currentLang==='en'?'The Hunter destroyed the tile!':'ハンターの攻撃でタイルが消滅！'\n      }\n    }else if(i>=0){\n      action=currentLang==='en'?'The Hunter missed!':'ハンターの狙いが外れた！'\n    }\n    hunterTarget=-1;\n\n  }\n\n  triggerGreed();\n  ensureBoardNotEmpty();\n\n  if(skills.colored&&!up('colored'))d=Math.ceil(maxHp/2);\n  if(skills.hero)d=Math.ceil(d*1.3);\n\n  if(up('backwater'))d=Math.ceil(d*.3);\n  if(d){\n    bubble(d,'player');\n    playPlayerHitSound();\n    shake();\n\n    setLog((action?action+' ':'')+`敵の攻撃！ ${fmtDamage(d)}ダメージ`,(action?action+' ':'')+`Enemy attack! ${fmtDamage(d)} damage`)\n  }\n\n  hurt(d,true);\n  queueBoardDiff(beforeEnemyAttack,board);\n\n  if(playerHp\u003c=0){\n    gameOver();\n    return;\n  }\n\n  if(skills.regen){\n    let h=2*Math.pow(2,skills.regen-1);\n    playerHp=Math.min(maxHp,playerHp+h)\n  }\n\n  if(action&&!d)$('log').textContent=action\n}\n\nfunction win(){\n  if(playing){journal.kills++;changed(true)}\n  mageTarget=-1;\n  hunterTarget=-1;\n\n\n  // Resolve ownership and the minimum only after the reward is settled.\n  spreadPending=true;\n\n  if(!board.every(v=>v===0)&&!canMoves()&&!rescue()){\n    render();\n    gameOver();\n    return\n  }\n\n  if(triggerGreed()&&board.every(v=>v===0))ensureBoardNotEmpty();\n\n  if(!board.every(v=>v===0)&&!canMoves()&&!rescue()){\n    render();\n    gameOver();\n    return\n  }\n\n  score+=enemy.maxHp;\n  floor++;\n  best(\"floor\",floor);\n  playerHp=maxHp;\n  skills.chaos=false;\n  spawnEnemy();\n\n  canMove=false;\n\n  // スキル選択画面に入った瞬間の残り時間を保存して凍結\n  if(!freezeStarted){\n    freezeStarted=Date.now();\n    frozenRemaining=combo&&deadline?Math.max(0,deadline-Date.now()):0;\n  }\n\n  render();\n\n  if(!paused){\n    reward()\n  }\n}\n\nfunction isDead(){return playerHp\u003c=0||(!board.every(v=>v===0)&&!canMoves())}\n\nfunction canMoves(){\n  if(board.some(v=>!v))return true;\n  for(let r=0;r\u003c4;r++)for(let c=0;c\u003c4;c++){\n    let i=r*4+c;\n    if(c\u003c3&&board[i]===board[i+1]||r\u003c3&&board[i]===board[i+4])return true\n  }\n  return false\n}\n\nfunction vitalityHp(hp){\n  // Work in fifths so exact multiples never round up by an extra step.\n  const fifths=BigInt(hp)*8n+50n;\n  const digits=(fifths/5n).toString().length;\n  const unit=10n**BigInt(Math.max(0,digits-2));\n  const step=unit*5n;\n  return Number((fifths+step-1n)/step*unit)\n}\nfunction apply(id){\n  let s=defs.find(x=>x[2]===id);\n  if(!s)return;\n\n  let beforeApply=board.slice();\n\n  if(s[3]==='repeat'||s[3]==='level'){\n    skills[id]=(typeof skills[id]==='number'?skills[id]:0)+1\n  }else{\n    skills[id]=true\n  }\n\n  if(id==='extraction'){\n    if(skills.greed&&Number.isFinite(greedRecord)&&greedRecord>0)greedRecord*=4\n  }\n\n  if(id==='emperor'){\n    let v=board.filter(Boolean),mx=v.length?Math.max(...v):0;\n    if(!up('emperor')){baseAttack+=mx;emperorBonus+=mx;}\n    previousMax=mx\n  }\n\n  if(id==='greed'){\n    let v=board.filter(Boolean);\n    greedRecord=v.length?Math.max(...v):0;\n    greedUroborosUsed=false\n  }\n\n  if(id==='maxHp'){\n    const previous=maxHp;\n    maxHp=vitalityHp(previous);\n    playerHp=Math.min(maxHp,playerHp+(maxHp-previous))\n  }\n\n  if(id==='weakling'){\n    let newMaxHp=Math.max(1,Math.floor(maxHp/2)),loss=maxHp-newMaxHp;\n    hpWithoutVitality=Math.max(1,Math.floor(hpWithoutVitality/2));\n    maxHp=newMaxHp;\n    playerHp=Math.min(playerHp,maxHp);\n    baseAttack+=loss\n  }\n\n  if(id==='ouroboros'){\n    let v=board.filter(Boolean);\n    if(v.length){\n      let mn=Math.min(...v),mx=Math.max(...v);\n      minSpawnValue=Math.max(minSpawnValue,mn);\n      board=board.map(x=>(x===mn||x===mx)?0:x)\n    }\n  }\n\n  if(id==='mushroom'){\n    let v=board.filter(Boolean);\n    if(v.length){\n      let mn=Math.min(...v);\n      board=board.map(x=>x===mn?x*2:x)\n    }\n  }\n\n  if(id==='devil'){\n    let changed=board.map((x,i)=>x?i:-1).filter(i=>i>=0);\n    board=board.map(x=>x?x*2:0);\n    queueTileEffect(changed,'up'); queueTileEffect(changed,'devil');\n    let levelSkills=defs.filter(x=>x[3]==='level'&&level(x[2])>0);\n\n    if(levelSkills.length){\n      let target=levelSkills[Math.floor(rand()*levelSkills.length)][2],oldLv=level(target);\n\n      if(target==='maxHp'){\n        maxHp=hpWithoutVitality;\n        playerHp=Math.min(playerHp,maxHp);\n      }else if(target==='baseUp'){\n        baseAttack/=Math.pow(1.2,oldLv);\n        levelBaseUpFactor=1\n      }\n\n      skills[target]=0;\n      setLog(`悪魔の契約！盤面を2倍にし、${defs.find(x=>x[2]===target)[0]}をLv0にした！`,`Devil’s Contract! Doubled the board and reduced ${skillName(defs.find(x=>x[2]===target)[0])} to Lv0.`)\n    }\n  }\n\n  if(id==='lust'){\n    let ids=board.map((x,i)=>x?i:-1).filter(i=>i>=0),doubled=[];\n\n    for(let z=0;z\u003cMath.min(3,ids.length);z++){\n      let k=Math.floor(rand()*ids.length),i=ids.splice(k,1)[0];\n      board[i]*=2; doubled.push(i)\n    }\n    queueTileEffect(doubled,'up'); queueTileEffect(doubled,'lust');\n\n    let all=board.map((x,i)=>x?i:-1).filter(i=>i>=0);\n    if(all.length){\n      let i=all[Math.floor(rand()*all.length)];\n      board[i]=0;\n    }\n  }\n\n  if(id==='alchemist'){\n    let v=board.filter(Boolean);\n    if(v.length){\n      let mn=Math.min(...v),sum=0;\n      board=board.map(x=>x===mn?(sum+=x,0):x);\n      baseAttack+=sum\n    }\n  }\n\n  if(id==='reversal'){\n    let v=board.filter(Boolean);\n    if(v.length){\n      let mn=Math.min(...v),mx=Math.max(...v);\n      board=board.map(x=>x===mn?mx:x===mx?mn:x)\n    }\n  }\n\n  if(id==='gluttony'){\n    let v=board.filter(Boolean);\n    if(v.length){\n      let mx=Math.max(...v),i=board.indexOf(mx);\n      board[i]=0;\n      baseAttack+=mx*1.2\n    }\n  }\n\n  if(id==='reaper'){\n    if(up('blessing'))curseFlash();\n    enemy.hp=Math.max(1,Math.floor(enemy.hp/2));\n    enemy.atk*=2\n  }\n\n  if(id==='cleanse'){\n    let vals=board.filter(Boolean);\n    if(vals.length){\n      let mn=Math.min(...vals),ids=board.map((x,i)=>x===mn?i:-1).filter(i=>i>=0),n=Math.min(2,ids.length),sum=0;\n\n      for(let z=0;z\u003cn;z++){\n        let k=Math.floor(rand()*ids.length),i=ids.splice(k,1)[0];\n        sum+=board[i];\n        board[i]=0\n      }\n\n      combo+=sum;\n      deadline=Date.now()+timeLimit();\n      frozenRemaining=0;\n      startTimer();\n      setLog(`洗浄！最小タイルを${n}個破壊、コンボ+${sum}`,`Cleanse! Destroyed ${n} minimum-value tile${n===1?'':'s'}, Combo +${sum}`)\n    }\n  }\n\n  if(id==='bomb'){\n    let v=board.filter(Boolean);\n\n    if(v.length&&new Set(v).size>1){\n      let mx=Math.max(...v),sum=0,kept=false;\n      board=board.map(x=>{\n        if(x===mx&&!kept){\n          kept=true;\n          return x\n        }\n        if(x)sum+=x;\n        return 0\n      });\n      baseAttack+=sum*2\n    }\n  }\n\n  if(id==='baseUp'){\n    baseAttack*=1.2;\n    levelBaseUpFactor*=1.2\n  }\n\n\n  if(id==='anger'){\n    const currentMultiplier=mult();\n    angerComboMode=true;\n    baseAttack*=currentMultiplier/2;\n\n    // 憤怒は現在のコンボ倍率の半分を攻撃力へ変換してから、\n    // コンボ関連の状態とマジシャン／強欲の倍率効果を初期化する。\n    combo=0;\n    heroBonus=0;\n    deadline=0;\n    clearInterval(timerId);\n    timerId=null;\n    frozenRemaining=0;\n    freezeStarted=0;\n    // 憤怒でリセットする強欲関連の値は、コンボ倍率だけ。\n    // 強欲の有効状態と基準値はそのまま維持する。\n    greedMultiplier=1;\n    // 憤怒使用時はコンボ関連のレベルをLv0にする。\n    skills.comboUp=0;\n    skills.comboTime=0;\n    embryoTimeBonus=0;\n    // ウロボロスの使用状態は憤怒ではリセットしない。\n  }\n\n  if(up('emperor')&&['reversal','lust','devil','mushroom'].includes(id)){\n    const mx=Math.max(...beforeApply);\n    crown(board.filter((v,i)=>v>beforeApply[i]),mx)\n  }\n  best('tile',Math.max(...board));\n  recordRaised(beforeApply);\n  queueBoardDiff(beforeApply,board);\n  processEmperor();\n\n  if(id!=='greed')triggerGreed();\n\n  if(!board.some(v=>v))ensureBoardNotEmpty()\n}\n\nfunction reward(){\n if(cfg.late&&floor===3){\n  if(load.some(([id])=>id==='multiplication'))skills.multiplication=true;\n  spread();for(let [id] of load){turnNewTiles=[];apply(id)}\n }else{\n  if(cfg.late&&floor===5)for(let [id,boost] of load)if(boost)unlocked.add(id)\n  spread();\n  if(cfg.late&&floor===5&&up('backwater'))playerHp=Math.max(1,maxHp/10)\n }\n if(cfg.blue&&floor%2===0)apply(['maxHp','baseUp','comboTime','regen','comboUp'][(floor/2-1)%5]);\n if(!canMoves()&&!rescue())gameOver();\n freezeStarted=0;canMove=true;prime()\n}\nmaxHp=playerHp=cfg.hp;baseAttack=cfg.atk;\nboard=empty();addRandom();addRandom();\nif(!cfg.late)for(let [id,boost] of load){turnNewTiles=[];apply(id);if(boost)unlocked.add(id)}\nfor(let f=1;f\u003c=cfg.start;f++){floor=f;spawnEnemy()}\ncanMove=true;prime();\nwhile(!ended&&turns\u003c3000&&floor\u003ccfg.cap){\n let dir=decide(board,cfg.ai,rand,enemy.type==='mage'?mageTarget:enemy.type==='hunter'&&enemyTurn%6===5?hunterTarget:-1);\n if(!dir){gameOver();break}\n for(let t=0;t\u003ccfg.ms;t+=50){\n now+=50;\n if(combo&&now>=deadline){combo--;deadline=combo?now+timeLimit():0}\n }\n turns++;move(dir);combos+=combo;\n if(!Number.isFinite(baseAttack+enemy.hp+playerHp+dmg)){ended='limit'}\n}\nreturn {floor,turns,hits,dmg,combos,end:ended||(floor>=cfg.cap?'cap':'limit')}\n}\nconst dirs=['left','right','up','down'],lines=dirs.map((_,d)=>Array.from({length:16},(_,i)=>{let a=i>>2,b=d%2?3-i%4:i%4;return d\u003c2?a*4+b:b*4+a}));\nfunction options(b,ai,danger){\n let opts=[];\n for(let d=0;d\u003c4;d++){\n let r=Array(16).fill(0),m=0,sum=0,ids=lines[d];\n for(let j=0;j\u003c16;j+=4){\n let w=j,last=0;\n for(let i=j;i\u003cj+4;i++){\n let v=b[ids[i]];if(!v)continue;\n if(last===v){r[ids[w-1]]=2*v;last=0;m++;sum+=Math.log2(v)}\n else{r[ids[w++]]=v;last=v}\n }}\n if(!r.some((v,i)=>v!==b[i]))continue;\n let score=5*m+sum*.45;\n if(ai>=2){\n let mx=Math.max(...r);\n if([0,3,12,15].some(i=>r[i]===mx))score+=2;\n for(let i=0;i\u003c16;i++)if(r[i]){if(i%4!==3&&r[i]===r[i+1])score+=1.4;if(r[i]===r[i+4])score+=1.4}\n if(ai===3&&danger>=0&&r[danger])score-=Math.log2(r[danger])*1.3;\n }\n opts.push({d,r,score})\n }return opts\n}\nfunction decide(b,ai,rand,danger){\n let opts=options(b,ai,danger);\n if(!opts.length)return null;\n if(!ai)return dirs[opts[Math.floor(rand()*opts.length)].d];\n let best=-Infinity,dir;\n for(let o of opts){\n let score=o.score+rand()*.01;\n if(ai>=2){\n let empty=[];o.r.forEach((v,i)=>{if(!v)empty.push(i)});\n let k=ai===3?Math.min(3,empty.length):1;\n for(let j=0;j\u003ck;j++){let i=empty[Math.floor((j+.5)*empty.length/k)];o.r[i]=2;\n score+=.68*Math.max(-40,...options(o.r,1,-1).map(q=>q.score))/k;o.r[i]=0}\n }\n if(score>best){best=score;dir=dirs[o.d]}\n }return dir\n}\nfunction summarize(cfg,load){\n let fs=[],hp=0,board=0,cap=0,limit=0,turns=0,dmg=0,hits=0,combos=0;\n for(let i=0;i\u003ccfg.n;i++){\n const x=simulate(cfg,load,(cfg.seed+Math.imul(i,2654435761))|0);\n fs.push(x.floor);hp+=+(x.end==='hp');board+=+(x.end==='board');cap+=+(x.end==='cap');limit+=+(x.end==='limit');turns+=x.turns;hits+=x.hits;dmg+=x.dmg;combos+=x.combos\n }\n fs.sort((a,b)=>a-b);let n=fs.length,mean=fs.reduce((a,b)=>a+b)/n;\n return {load,mean,median:(fs[n>>1]+fs[(n-1)>>1])/2,max:fs[n-1],hp,board,cap,limit,damage:dmg/(hits||1),combo:combos/(turns||1),se:Math.sqrt(fs.reduce((a,b)=>a+(b-mean)**2,0)/n/Math.max(1,n-1)),hist:fs.reduce((a,f)=>(a[f]=(a[f]||0)+1,a),{})}\n}\n\u003c/script>\u003cscript>\nconst samples=[{\"cfg\":{\"n\":1000,\"ai\":1,\"ms\":350,\"seed\":2048,\"blue\":false,\"late\":false,\"hp\":50,\"atk\":5,\"start\":1,\"cap\":100},\"rows\":[{\"load\":[],\"mean\":5.963,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":442.12938519852685,\"combo\":6.544828037423942,\"se\":0.026082778059695284,\"hist\":{\"4\":38,\"5\":233,\"6\":469,\"7\":248,\"8\":12}},{\"load\":[[\"sacrifice\",0]],\"mean\":7.396,\"median\":7,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":402.20478790556746,\"combo\":6.965345810791051,\"se\":0.017420892270130342,\"hist\":{\"6\":19,\"7\":579,\"8\":389,\"9\":13}},{\"load\":[[\"sacrifice\",1]],\"mean\":96.684,\"median\":100,\"max\":100,\"hp\":66,\"board\":0,\"cap\":934,\"limit\":0,\"damage\":1.9412009462657672e+39,\"combo\":7.235895064830636,\"se\":0.43499812340671284,\"hist\":{\"9\":1,\"11\":5,\"19\":1,\"23\":3,\"26\":1,\"30\":2,\"33\":1,\"34\":4,\"37\":1,\"38\":6,\"40\":1,\"44\":2,\"45\":1,\"50\":8,\"56\":7,\"57\":1,\"62\":4,\"68\":7,\"74\":2,\"86\":4,\"92\":3,\"98\":1,\"100\":934}},{\"load\":[[\"berserker\",0]],\"mean\":7.286,\"median\":7,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":734.6538551736718,\"combo\":6.585177224259283,\"se\":0.0296155547150666,\"hist\":{\"4\":2,\"5\":40,\"6\":151,\"7\":337,\"8\":417,\"9\":53}},{\"load\":[[\"berserker\",1]],\"mean\":15.615,\"median\":16,\"max\":21,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":25678.49878204738,\"combo\":6.4961751152073735,\"se\":0.082895395810905,\"hist\":{\"5\":1,\"9\":5,\"10\":2,\"11\":75,\"12\":80,\"13\":69,\"14\":96,\"15\":111,\"16\":146,\"17\":145,\"18\":131,\"19\":88,\"20\":48,\"21\":3}},{\"load\":[[\"chainCannon\",0]],\"mean\":5.99,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":442.8502336760582,\"combo\":6.54138917396336,\"se\":0.026956012810254604,\"hist\":{\"4\":38,\"5\":238,\"6\":436,\"7\":272,\"8\":16}},{\"load\":[[\"chainCannon\",1]],\"mean\":7.445,\"median\":8,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":426.09658532157283,\"combo\":6.488158707640208,\"se\":0.029931102065758938,\"hist\":{\"4\":1,\"5\":20,\"6\":158,\"7\":275,\"8\":446,\"9\":100}},{\"load\":[[\"overreaction\",0]],\"mean\":5.686,\"median\":5,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":527.6260148792336,\"combo\":6.306517365523083,\"se\":0.03317385272325925,\"hist\":{\"3\":4,\"4\":78,\"5\":448,\"6\":215,\"7\":211,\"8\":41,\"9\":3}},{\"load\":[[\"overreaction\",1]],\"mean\":5.584,\"median\":6,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":834.517343358396,\"combo\":5.822121533233457,\"se\":0.03693654434714066,\"hist\":{\"3\":37,\"4\":191,\"5\":140,\"6\":452,\"7\":147,\"8\":29,\"9\":4}},{\"load\":[[\"multiplication\",0]],\"mean\":7.637,\"median\":8,\"max\":9,\"hp\":988,\"board\":12,\"cap\":0,\"limit\":0,\"damage\":599.4073785651708,\"combo\":6.650246535648353,\"se\":0.02513688252076768,\"hist\":{\"5\":8,\"6\":67,\"7\":314,\"8\":502,\"9\":109}},{\"load\":[[\"multiplication\",1]],\"mean\":8.695,\"median\":9,\"max\":11,\"hp\":978,\"board\":22,\"cap\":0,\"limit\":0,\"damage\":926.785651125402,\"combo\":6.517735733747549,\"se\":0.030609016840008444,\"hist\":{\"5\":1,\"6\":26,\"7\":74,\"8\":270,\"9\":443,\"10\":177,\"11\":9}},{\"load\":[[\"dependence\",0]],\"mean\":12.154,\"median\":12,\"max\":16,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":6936.179803973112,\"combo\":6.104053901668922,\"se\":0.0379964173012107,\"hist\":{\"7\":1,\"9\":7,\"10\":8,\"11\":334,\"12\":315,\"13\":182,\"14\":115,\"15\":34,\"16\":4}},{\"load\":[[\"dependence\",1]],\"mean\":12.457,\"median\":12,\"max\":17,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":7842.797148339039,\"combo\":6.241783310333174,\"se\":0.040985739359328574,\"hist\":{\"9\":4,\"10\":1,\"11\":254,\"12\":339,\"13\":177,\"14\":139,\"15\":75,\"16\":10,\"17\":1}},{\"load\":[[\"embryo\",0]],\"mean\":6.648,\"median\":7,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":567.1650655707667,\"combo\":9.78279365079365,\"se\":0.030381228069632435,\"hist\":{\"4\":3,\"5\":135,\"6\":266,\"7\":413,\"8\":173,\"9\":10}},{\"load\":[[\"embryo\",1]],\"mean\":12.183,\"median\":12,\"max\":17,\"hp\":871,\"board\":129,\"cap\":0,\"limit\":0,\"damage\":1619.070238597174,\"combo\":14.989243934992542,\"se\":0.04527207263380567,\"hist\":{\"8\":1,\"9\":16,\"10\":27,\"11\":382,\"12\":151,\"13\":278,\"14\":66,\"15\":60,\"16\":14,\"17\":5}},{\"load\":[[\"blessing\",0]],\"mean\":10.033,\"median\":11,\"max\":13,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":2274.213749387888,\"combo\":6.560033073675965,\"se\":0.05521738820299222,\"hist\":{\"1\":5,\"5\":4,\"6\":32,\"7\":45,\"8\":105,\"9\":151,\"10\":89,\"11\":429,\"12\":127,\"13\":13}},{\"load\":[[\"blessing\",1]],\"mean\":8.299,\"median\":10,\"max\":16,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":2734.76153484843,\"combo\":6.277955627313977,\"se\":0.13408048544279724,\"hist\":{\"1\":217,\"3\":1,\"5\":13,\"6\":10,\"7\":83,\"8\":48,\"9\":89,\"10\":59,\"11\":271,\"12\":126,\"13\":61,\"14\":19,\"15\":2,\"16\":1}},{\"load\":[[\"backwater\",0]],\"mean\":4.738,\"median\":5,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":793.0778703183281,\"combo\":5.79301584894214,\"se\":0.05932010514888576,\"hist\":{\"1\":106,\"2\":39,\"3\":65,\"4\":136,\"5\":345,\"6\":135,\"7\":112,\"8\":62}},{\"load\":[[\"backwater\",1]],\"mean\":3.771,\"median\":4,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":1494.3370547581073,\"combo\":4.012076288831515,\"se\":0.0580510889555823,\"hist\":{\"1\":103,\"2\":251,\"3\":105,\"4\":122,\"5\":225,\"6\":126,\"7\":62,\"8\":6}},{\"load\":[[\"emperor\",0]],\"mean\":11.429,\"median\":11,\"max\":15,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":4549.749110139327,\"combo\":6.3459528328869705,\"se\":0.03752822094594092,\"hist\":{\"6\":3,\"7\":1,\"8\":5,\"9\":57,\"10\":42,\"11\":490,\"12\":247,\"13\":97,\"14\":54,\"15\":4}},{\"load\":[[\"emperor\",1]],\"mean\":12.9,\"median\":13,\"max\":19,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":10979.152717601133,\"combo\":6.10761114367692,\"se\":0.048148918142761093,\"hist\":{\"6\":2,\"7\":1,\"8\":2,\"9\":3,\"10\":2,\"11\":127,\"12\":312,\"13\":268,\"14\":149,\"15\":70,\"16\":40,\"17\":16,\"18\":7,\"19\":1}},{\"load\":[[\"grudge\",0]],\"mean\":6.826,\"median\":7,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":609.5721577001198,\"combo\":6.584822841707641,\"se\":0.030440937085619395,\"hist\":{\"4\":3,\"5\":104,\"6\":218,\"7\":431,\"8\":227,\"9\":17}},{\"load\":[[\"grudge\",1]],\"mean\":13.072,\"median\":13,\"max\":19,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":9549.438863872532,\"combo\":6.33770799156316,\"se\":0.055298045841367084,\"hist\":{\"9\":4,\"10\":1,\"11\":212,\"12\":214,\"13\":206,\"14\":154,\"15\":108,\"16\":61,\"17\":27,\"18\":10,\"19\":3}},{\"load\":[[\"hunger\",0]],\"mean\":7.309,\"median\":7,\"max\":10,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":914.2464306669275,\"combo\":6.354536640130639,\"se\":0.029705241985235605,\"hist\":{\"4\":1,\"5\":21,\"6\":158,\"7\":411,\"8\":310,\"9\":95,\"10\":4}},{\"load\":[[\"hunger\",1]],\"mean\":8.337,\"median\":8,\"max\":11,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":1438.0103145251587,\"combo\":6.328640100869474,\"se\":0.03225634001977707,\"hist\":{\"5\":4,\"6\":43,\"7\":113,\"8\":429,\"9\":279,\"10\":127,\"11\":5}},{\"load\":[[\"mummy\",0]],\"mean\":6.666,\"median\":7,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":724.5765876746523,\"combo\":6.359602422026733,\"se\":0.030909535735746518,\"hist\":{\"4\":5,\"5\":104,\"6\":348,\"7\":316,\"8\":217,\"9\":10}},{\"load\":[[\"mummy\",1]],\"mean\":4.1,\"median\":4,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":678.8504875406284,\"combo\":4.133755460658715,\"se\":0.04716168173659841,\"hist\":{\"1\":85,\"2\":86,\"3\":110,\"4\":257,\"5\":299,\"6\":152,\"7\":10,\"8\":1}},{\"load\":[[\"greed\",0]],\"mean\":1.031,\"median\":1,\"max\":2,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":47.156807915680794,\"combo\":4.181837943590022,\"se\":0.005483527064679179,\"hist\":{\"1\":969,\"2\":31}},{\"load\":[[\"greed\",1]],\"mean\":1.002,\"median\":1,\"max\":2,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":45.25365785030951,\"combo\":3.386978501194378,\"se\":0.0014135055705578234,\"hist\":{\"1\":998,\"2\":2}},{\"load\":[[\"accumulation\",0]],\"mean\":6.288,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":495.77644090305444,\"combo\":6.562494631045443,\"se\":0.02705157643812604,\"hist\":{\"4\":17,\"5\":164,\"6\":381,\"7\":390,\"8\":48}},{\"load\":[[\"accumulation\",1]],\"mean\":6.969,\"median\":7,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":672.2885135316005,\"combo\":6.557155852031534,\"se\":0.024220355604854974,\"hist\":{\"5\":26,\"6\":225,\"7\":509,\"8\":234,\"9\":6}},{\"load\":[[\"gambler\",0]],\"mean\":4.852,\"median\":5,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":378.96165700900013,\"combo\":6.247533077779152,\"se\":0.05326286636046622,\"hist\":{\"1\":83,\"2\":15,\"3\":60,\"4\":198,\"5\":274,\"6\":218,\"7\":129,\"8\":21,\"9\":2}},{\"load\":[[\"gambler\",1]],\"mean\":5.032,\"median\":5,\"max\":10,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":613.2590971075863,\"combo\":6.081045309903973,\"se\":0.06501694550809967,\"hist\":{\"1\":83,\"2\":49,\"3\":82,\"4\":156,\"5\":189,\"6\":193,\"7\":140,\"8\":78,\"9\":26,\"10\":4}},{\"load\":[[\"colored\",0]],\"mean\":1,\"median\":1,\"max\":1,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":27.76826484018265,\"combo\":0.601,\"se\":0,\"hist\":{\"1\":1000}},{\"load\":[[\"colored\",1]],\"mean\":10.544,\"median\":11,\"max\":12,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":3475.9400646143563,\"combo\":6.227171682626539,\"se\":0.028546083424506596,\"hist\":{\"7\":4,\"8\":23,\"9\":118,\"10\":207,\"11\":576,\"12\":72}},{\"load\":[[\"extraction\",0]],\"mean\":5.015,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":809.702799579754,\"combo\":4.470694711758775,\"se\":0.05214877270362628,\"hist\":{\"1\":95,\"2\":1,\"3\":35,\"4\":160,\"5\":205,\"6\":386,\"7\":112,\"8\":6}},{\"load\":[[\"extraction\",1]],\"mean\":5.571,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":972.4526916307581,\"combo\":4.477086283235566,\"se\":0.044372603348551885,\"hist\":{\"1\":24,\"2\":4,\"3\":27,\"4\":163,\"5\":191,\"6\":334,\"7\":209,\"8\":48}},{\"load\":[[\"hero\",0]],\"mean\":4.517,\"median\":5,\"max\":7,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":390.31784277736557,\"combo\":6.140438607061092,\"se\":0.049072590303743946,\"hist\":{\"1\":115,\"2\":14,\"3\":39,\"4\":185,\"5\":390,\"6\":232,\"7\":25}},{\"load\":[[\"hero\",1]],\"mean\":5.543,\"median\":6,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":558.1531877108862,\"combo\":6.264359209030147,\"se\":0.05193118377090874,\"hist\":{\"1\":71,\"2\":4,\"3\":6,\"4\":60,\"5\":297,\"6\":272,\"7\":234,\"8\":53,\"9\":3}}],\"cards\":[{\"name\":\"生贄\",\"desc\":\"致死ダメージを受けたとき、盤面の最大値のタイルを1つを生贄にして復活。\",\"id\":\"sacrifice\",\"plus\":\"致死ダメージ時に基礎攻撃力が2倍。手詰まり時はこのカードを消費し、盤面・ウロボロス・コンボを初期化して復活。次回は通常版。\"},{\"name\":\"狂戦士\",\"desc\":\"HPが75%以下なら与ダメージ2倍。\",\"id\":\"berserker\",\"plus\":\"受けたダメージを基礎攻撃力に加算。HP75%以下の与ダメージが3倍に。\"},{\"name\":\"連鎖砲\",\"desc\":\"同時に3合体で攻撃を追加1回、5合体でさらに追加1回攻撃。\",\"id\":\"chainCannon\",\"plus\":\"追加攻撃の回数が合体数と同じになる。\"},{\"name\":\"過剰反応\",\"desc\":\"そのターン生まれた数字に前ターンの最大値以上があればダメージ3倍。\",\"id\":\"overreaction\",\"plus\":\"発動時の与ダメージが10倍に。\"},{\"name\":\"増殖\",\"desc\":\"スキル選択後（スキップ時も含む）、その時点の最小タイルを空きマスに最大3枚生成。\",\"id\":\"multiplication\",\"plus\":\"増殖前に最小値のタイルをすべて2倍にする。\"},{\"name\":\"依存\",\"desc\":\"コンボ中、毎ターン基礎攻撃力+6。コンボ受付時間微減。\",\"id\":\"dependence\",\"plus\":\"発動時に基礎攻撃力がさらに1%上昇。コンボ受付時間の減少量が半減。\"},{\"name\":\"胚\",\"desc\":\"1ターンの合体数だけコンボ増加。スキルが発動するたびコンボ受付時間増加。\",\"id\":\"embryo\",\"plus\":\"発動時にコンボ数×コンボ倍率分のHPを回復。\"},{\"name\":\"呪福\",\"desc\":\"毎ターン基礎攻撃力を6%上昇し、その度に最大体力の2%のダメージを受ける。\",\"id\":\"blessing\",\"plus\":\"毎ターンの自傷が最大HPの4%に増加。敵も毎ターン最大HPの2%を失う。\"},{\"name\":\"背水\",\"desc\":\"戦闘開始時、HPを半分にする。与えるダメージを最大HP÷現在HP÷2倍する。\",\"id\":\"backwater\",\"plus\":\"戦闘開始時のHPが10%に。敵から受けるダメージを通常の30%に軽減。\"},{\"name\":\"帝王\",\"desc\":\"盤面の最大値を基礎攻撃力に加算する。\",\"id\":\"emperor\",\"plus\":\"最大値と同じタイルでも発動。対象を1枚作るごとに盤面の合計値を基礎攻撃力に加算。\"},{\"name\":\"恨み\",\"desc\":\"ダメージを受けるたび基礎攻撃力1%上昇。\",\"id\":\"grudge\",\"plus\":\"受けたダメージを基礎攻撃力に加算。\"},{\"name\":\"空腹\",\"desc\":\"与えるダメージを空きマスの数×0.25倍にする。\",\"id\":\"hunger\",\"plus\":\"与ダメージの倍率が空きマスの数×0.4になる。\"},{\"name\":\"ミイラ\",\"desc\":\"与えるダメージ2倍。何組合体しても生成は1ターンに1枚。合体せず、合体可能な組もないときは最小タイルを1枚生成。\",\"id\":\"mummy\",\"plus\":\"移動後、同じ数字を1組自動合体。自動合体だけでも、通常合体と同時でも、生成は合計1枚。自動合体による追加攻撃はない。\"},{\"name\":\"強欲\",\"desc\":\"習得時の最大タイルを超えたタイルを消し、コンボ倍率を1.03倍する。\",\"id\":\"greed\",\"plus\":\"発動時にもう1枚消し、コンボ倍率をさらに1.03倍にする。\"},{\"name\":\"蓄積\",\"desc\":\"攻撃しなかったターン、基礎攻撃力1%上昇。\",\"id\":\"accumulation\",\"plus\":\"攻撃せずに移動するたび、次の攻撃が2倍、3倍、4倍…と強くなる。\"},{\"name\":\"ギャンブラー\",\"desc\":\"与えるダメージを0.1倍から3倍にする。コンボが多いほど高い倍率が出やすくなる\",\"id\":\"gambler\",\"plus\":\"抽選倍率をそれぞれ2乗し、0.01倍・0.25倍・1倍・4倍・9倍に変更。\"},{\"name\":\"色眼鏡\",\"desc\":\"敵から受けるダメージを常に最大HPの二分の一にする（切り上げ）。\",\"id\":\"colored\",\"plus\":\"被ダメージの固定を解除。与ダメージが常に10倍に。\"},{\"name\":\"抽出\",\"desc\":\"通常のタイル生成は2回に1回になるが、出るタイルの値が4倍になる。強欲の基準値も4倍。\",\"id\":\"extraction\",\"plus\":\"タイルが出現するターンの与ダメージが1.5倍に。\"},{\"name\":\"勇者\",\"desc\":\"被ダメージ1.3倍。毎ターンコンボ倍率+0.01。\",\"id\":\"hero\",\"plus\":\"毎ターン、基礎攻撃力が1%上昇。\"}]}\n,{\"cfg\":{\"n\":1000,\"ai\":1,\"ms\":350,\"seed\":2048,\"blue\":false,\"late\":true,\"hp\":50,\"atk\":5,\"start\":1,\"cap\":100},\"rows\":[{\"load\":[],\"mean\":5.963,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":442.12938519852685,\"combo\":6.544828037423942,\"se\":0.026082778059695284,\"hist\":{\"4\":38,\"5\":233,\"6\":469,\"7\":248,\"8\":12}},{\"load\":[[\"sacrifice\",0]],\"mean\":7.396,\"median\":7,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":402.20478790556746,\"combo\":6.965345810791051,\"se\":0.017420892270130342,\"hist\":{\"6\":19,\"7\":579,\"8\":389,\"9\":13}},{\"load\":[[\"sacrifice\",1]],\"mean\":96.755,\"median\":100,\"max\":100,\"hp\":63,\"board\":0,\"cap\":937,\"limit\":0,\"damage\":1.9385952040413838e+39,\"combo\":7.237630205718005,\"se\":0.4304186743570132,\"hist\":{\"9\":1,\"11\":5,\"19\":1,\"23\":3,\"26\":1,\"30\":2,\"34\":4,\"37\":1,\"38\":6,\"40\":1,\"44\":2,\"45\":1,\"50\":8,\"56\":7,\"57\":1,\"62\":4,\"68\":7,\"74\":2,\"86\":5,\"92\":1,\"100\":937}},{\"load\":[[\"berserker\",0]],\"mean\":7.376,\"median\":7,\"max\":10,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":714.36781837109,\"combo\":6.632801307532436,\"se\":0.027701830109062874,\"hist\":{\"5\":27,\"6\":122,\"7\":361,\"8\":429,\"9\":60,\"10\":1}},{\"load\":[[\"berserker\",1]],\"mean\":16.109,\"median\":17,\"max\":22,\"hp\":997,\"board\":3,\"cap\":0,\"limit\":0,\"damage\":20937.56818372132,\"combo\":6.8136629363621175,\"se\":0.08339108509351013,\"hist\":{\"9\":1,\"10\":1,\"11\":60,\"12\":70,\"13\":75,\"14\":68,\"15\":95,\"16\":119,\"17\":147,\"18\":165,\"19\":127,\"20\":61,\"21\":10,\"22\":1}},{\"load\":[[\"chainCannon\",0]],\"mean\":5.984,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":442.7277834251779,\"combo\":6.541562868755737,\"se\":0.02687873632569904,\"hist\":{\"4\":38,\"5\":239,\"6\":440,\"7\":267,\"8\":16}},{\"load\":[[\"chainCannon\",1]],\"mean\":7.794,\"median\":8,\"max\":10,\"hp\":999,\"board\":1,\"cap\":0,\"limit\":0,\"damage\":564.5370980825322,\"combo\":6.664531656379799,\"se\":0.0360119544160108,\"hist\":{\"4\":38,\"5\":14,\"6\":40,\"7\":183,\"8\":479,\"9\":241,\"10\":5}},{\"load\":[[\"overreaction\",0]],\"mean\":6.112,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":526.9354311401717,\"combo\":6.477773913043478,\"se\":0.03430207912988132,\"hist\":{\"4\":50,\"5\":303,\"6\":217,\"7\":345,\"8\":85}},{\"load\":[[\"overreaction\",1]],\"mean\":6.297,\"median\":6,\"max\":10,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":658.5270583979017,\"combo\":6.453493335863017,\"se\":0.03995481682334879,\"hist\":{\"4\":50,\"5\":299,\"6\":179,\"7\":267,\"8\":187,\"9\":17,\"10\":1}},{\"load\":[[\"multiplication\",0]],\"mean\":7.653,\"median\":8,\"max\":10,\"hp\":995,\"board\":5,\"cap\":0,\"limit\":0,\"damage\":600.5622710267693,\"combo\":6.680164766907134,\"se\":0.024231759700405003,\"hist\":{\"5\":6,\"6\":55,\"7\":323,\"8\":515,\"9\":98,\"10\":3}},{\"load\":[[\"multiplication\",1]],\"mean\":8.331,\"median\":8,\"max\":11,\"hp\":993,\"board\":7,\"cap\":0,\"limit\":0,\"damage\":753.1073254153199,\"combo\":6.662221933133862,\"se\":0.02967017558625669,\"hist\":{\"5\":5,\"6\":25,\"7\":143,\"8\":368,\"9\":380,\"10\":78,\"11\":1}},{\"load\":[[\"dependence\",0]],\"mean\":12.382,\"median\":12,\"max\":17,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":5504.740407138874,\"combo\":6.436527024663285,\"se\":0.0402205630703215,\"hist\":{\"7\":2,\"8\":1,\"9\":10,\"10\":1,\"11\":250,\"12\":323,\"13\":210,\"14\":150,\"15\":45,\"16\":7,\"17\":1}},{\"load\":[[\"dependence\",1]],\"mean\":12.704,\"median\":12,\"max\":17,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":6245.497217937417,\"combo\":6.541890753579991,\"se\":0.043798428080267,\"hist\":{\"7\":2,\"9\":8,\"10\":2,\"11\":171,\"12\":327,\"13\":216,\"14\":149,\"15\":104,\"16\":18,\"17\":3}},{\"load\":[[\"embryo\",0]],\"mean\":6.419,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":514.184327739797,\"combo\":7.891620440410153,\"se\":0.029871915427895582,\"hist\":{\"4\":22,\"5\":144,\"6\":341,\"7\":379,\"8\":114}},{\"load\":[[\"embryo\",1]],\"mean\":11.895,\"median\":12,\"max\":19,\"hp\":860,\"board\":140,\"cap\":0,\"limit\":0,\"damage\":1526.6797565896798,\"combo\":12.84237431717933,\"se\":0.05898690070222673,\"hist\":{\"4\":22,\"5\":1,\"7\":2,\"8\":6,\"9\":5,\"10\":37,\"11\":396,\"12\":157,\"13\":241,\"14\":67,\"15\":51,\"16\":8,\"17\":6,\"19\":1}},{\"load\":[[\"blessing\",0]],\"mean\":8.788,\"median\":9,\"max\":12,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":1319.184963802629,\"combo\":6.674579297762078,\"se\":0.0596876756007359,\"hist\":{\"3\":5,\"4\":13,\"5\":40,\"6\":71,\"7\":94,\"8\":197,\"9\":215,\"10\":116,\"11\":222,\"12\":27}},{\"load\":[[\"blessing\",1]],\"mean\":8.559,\"median\":9,\"max\":13,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":1315.5113797648014,\"combo\":6.618496280661489,\"se\":0.06609756340356202,\"hist\":{\"3\":5,\"4\":13,\"5\":85,\"6\":76,\"7\":137,\"8\":137,\"9\":196,\"10\":127,\"11\":172,\"12\":46,\"13\":6}},{\"load\":[[\"backwater\",0]],\"mean\":6.111,\"median\":6,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":743.5884553369881,\"combo\":6.372905489587836,\"se\":0.041550034962745834,\"hist\":{\"4\":115,\"5\":280,\"6\":171,\"7\":248,\"8\":185,\"9\":1}},{\"load\":[[\"backwater\",1]],\"mean\":6.882,\"median\":7,\"max\":11,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":1154.4802447552447,\"combo\":6.292520144333813,\"se\":0.05874970236118265,\"hist\":{\"4\":115,\"5\":151,\"6\":183,\"7\":164,\"8\":167,\"9\":149,\"10\":37,\"11\":34}},{\"load\":[[\"emperor\",0]],\"mean\":11.673,\"median\":12,\"max\":15,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":4273.146567824613,\"combo\":6.52876755279837,\"se\":0.041446215614804,\"hist\":{\"7\":2,\"8\":7,\"9\":72,\"10\":40,\"11\":336,\"12\":280,\"13\":190,\"14\":66,\"15\":7}},{\"load\":[[\"emperor\",1]],\"mean\":13.169,\"median\":13,\"max\":19,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":8818.98459327393,\"combo\":6.543791195467672,\"se\":0.06865240092052238,\"hist\":{\"7\":2,\"8\":7,\"9\":54,\"10\":26,\"11\":175,\"12\":129,\"13\":123,\"14\":194,\"15\":134,\"16\":104,\"17\":46,\"18\":5,\"19\":1}},{\"load\":[[\"grudge\",0]],\"mean\":6.543,\"median\":7,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":529.2509349004044,\"combo\":6.601892888207762,\"se\":0.029850327335592716,\"hist\":{\"4\":15,\"5\":123,\"6\":315,\"7\":402,\"8\":141,\"9\":4}},{\"load\":[[\"grudge\",1]],\"mean\":13.356,\"median\":13,\"max\":19,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":6967.511186996918,\"combo\":6.752201797166694,\"se\":0.06919575169078078,\"hist\":{\"4\":15,\"7\":1,\"8\":1,\"9\":5,\"10\":3,\"11\":156,\"12\":162,\"13\":178,\"14\":189,\"15\":141,\"16\":78,\"17\":58,\"18\":10,\"19\":3}},{\"load\":[[\"hunger\",0]],\"mean\":7.489,\"median\":8,\"max\":10,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":860.5545998082238,\"combo\":6.511922086645024,\"se\":0.031573341221287896,\"hist\":{\"4\":1,\"5\":15,\"6\":178,\"7\":248,\"8\":418,\"9\":138,\"10\":2}},{\"load\":[[\"hunger\",1]],\"mean\":8.744,\"median\":9,\"max\":11,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":1303.522872654948,\"combo\":6.564258277719362,\"se\":0.03396494689555102,\"hist\":{\"4\":1,\"5\":3,\"6\":24,\"7\":106,\"8\":214,\"9\":409,\"10\":227,\"11\":16}},{\"load\":[[\"mummy\",0]],\"mean\":7.035,\"median\":7,\"max\":9,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":737.4097341275607,\"combo\":6.506808762581409,\"se\":0.0298104623188516,\"hist\":{\"4\":3,\"5\":46,\"6\":242,\"7\":360,\"8\":320,\"9\":29}},{\"load\":[[\"mummy\",1]],\"mean\":5.777,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":545.3772977941177,\"combo\":6.179572915875067,\"se\":0.014611108256545583,\"hist\":{\"4\":3,\"5\":233,\"6\":749,\"7\":14,\"8\":1}},{\"load\":[[\"greed\",0]],\"mean\":4.747,\"median\":5,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":294.81589830920814,\"combo\":6.411674574930803,\"se\":0.026032070003529743,\"hist\":{\"3\":29,\"4\":380,\"5\":435,\"6\":128,\"7\":27,\"8\":1}},{\"load\":[[\"greed\",1]],\"mean\":4.73,\"median\":5,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":293.2698583082868,\"combo\":6.405431523651411,\"se\":0.025450888938262164,\"hist\":{\"3\":29,\"4\":380,\"5\":450,\"6\":115,\"7\":25,\"8\":1}},{\"load\":[[\"accumulation\",0]],\"mean\":6.186,\"median\":6,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":469.37717017308853,\"combo\":6.569276079904388,\"se\":0.027315749122990615,\"hist\":{\"4\":28,\"5\":176,\"6\":415,\"7\":344,\"8\":37}},{\"load\":[[\"accumulation\",1]],\"mean\":7.044,\"median\":7,\"max\":10,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":610.0038427360281,\"combo\":6.653547967094751,\"se\":0.028157713984925472,\"hist\":{\"4\":28,\"5\":14,\"6\":148,\"7\":522,\"8\":273,\"9\":14,\"10\":1}},{\"load\":[[\"gambler\",0]],\"mean\":5.204,\"median\":5,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":384.9024860049359,\"combo\":6.316625562164515,\"se\":0.03768028401968036,\"hist\":{\"3\":71,\"4\":224,\"5\":305,\"6\":251,\"7\":128,\"8\":21}},{\"load\":[[\"gambler\",1]],\"mean\":5.729,\"median\":6,\"max\":11,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":536.20298331118,\"combo\":6.337432762256818,\"se\":0.053725649790816565,\"hist\":{\"3\":71,\"4\":224,\"5\":188,\"6\":182,\"7\":163,\"8\":114,\"9\":46,\"10\":11,\"11\":1}},{\"load\":[[\"colored\",0]],\"mean\":3.005,\"median\":3,\"max\":4,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":213.10592765608232,\"combo\":5.3191080713917644,\"se\":0.002231586874844889,\"hist\":{\"3\":995,\"4\":5}},{\"load\":[[\"colored\",1]],\"mean\":3.005,\"median\":3,\"max\":4,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":213.10592765608232,\"combo\":5.3191080713917644,\"se\":0.002231586874844889,\"hist\":{\"3\":995,\"4\":5}},{\"load\":[[\"extraction\",0]],\"mean\":4.632,\"median\":5,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":396.5753714617747,\"combo\":5.987235522002583,\"se\":0.031073164331003326,\"hist\":{\"3\":143,\"4\":271,\"5\":428,\"6\":130,\"7\":25,\"8\":3}},{\"load\":[[\"extraction\",1]],\"mean\":4.765,\"median\":5,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":429.83542692939244,\"combo\":5.999487129389928,\"se\":0.035875647200601705,\"hist\":{\"3\":143,\"4\":271,\"5\":346,\"6\":164,\"7\":70,\"8\":6}},{\"load\":[[\"hero\",0]],\"mean\":4.788,\"median\":5,\"max\":7,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":364.46970129036856,\"combo\":6.2410226385636225,\"se\":0.029015476868352357,\"hist\":{\"3\":62,\"4\":344,\"5\":357,\"6\":218,\"7\":19}},{\"load\":[[\"hero\",1]],\"mean\":4.811,\"median\":5,\"max\":8,\"hp\":1000,\"board\":0,\"cap\":0,\"limit\":0,\"damage\":371.14520713422866,\"combo\":6.245225320396987,\"se\":0.03003633102063547,\"hist\":{\"3\":62,\"4\":344,\"5\":347,\"6\":216,\"7\":30,\"8\":1}}],\"cards\":[{\"name\":\"生贄\",\"desc\":\"致死ダメージを受けたとき、盤面の最大値のタイルを1つを生贄にして復活。\",\"id\":\"sacrifice\",\"plus\":\"致死ダメージ時に基礎攻撃力が2倍。手詰まり時はこのカードを消費し、盤面・ウロボロス・コンボを初期化して復活。次回は通常版。\"},{\"name\":\"狂戦士\",\"desc\":\"HPが75%以下なら与ダメージ2倍。\",\"id\":\"berserker\",\"plus\":\"受けたダメージを基礎攻撃力に加算。HP75%以下の与ダメージが3倍に。\"},{\"name\":\"連鎖砲\",\"desc\":\"同時に3合体で攻撃を追加1回、5合体でさらに追加1回攻撃。\",\"id\":\"chainCannon\",\"plus\":\"追加攻撃の回数が合体数と同じになる。\"},{\"name\":\"過剰反応\",\"desc\":\"そのターン生まれた数字に前ターンの最大値以上があればダメージ3倍。\",\"id\":\"overreaction\",\"plus\":\"発動時の与ダメージが10倍に。\"},{\"name\":\"増殖\",\"desc\":\"スキル選択後（スキップ時も含む）、その時点の最小タイルを空きマスに最大3枚生成。\",\"id\":\"multiplication\",\"plus\":\"増殖前に最小値のタイルをすべて2倍にする。\"},{\"name\":\"依存\",\"desc\":\"コンボ中、毎ターン基礎攻撃力+6。コンボ受付時間微減。\",\"id\":\"dependence\",\"plus\":\"発動時に基礎攻撃力がさらに1%上昇。コンボ受付時間の減少量が半減。\"},{\"name\":\"胚\",\"desc\":\"1ターンの合体数だけコンボ増加。スキルが発動するたびコンボ受付時間増加。\",\"id\":\"embryo\",\"plus\":\"発動時にコンボ数×コンボ倍率分のHPを回復。\"},{\"name\":\"呪福\",\"desc\":\"毎ターン基礎攻撃力を6%上昇し、その度に最大体力の2%のダメージを受ける。\",\"id\":\"blessing\",\"plus\":\"毎ターンの自傷が最大HPの4%に増加。敵も毎ターン最大HPの2%を失う。\"},{\"name\":\"背水\",\"desc\":\"戦闘開始時、HPを半分にする。与えるダメージを最大HP÷現在HP÷2倍する。\",\"id\":\"backwater\",\"plus\":\"戦闘開始時のHPが10%に。敵から受けるダメージを通常の30%に軽減。\"},{\"name\":\"帝王\",\"desc\":\"盤面の最大値を基礎攻撃力に加算する。\",\"id\":\"emperor\",\"plus\":\"最大値と同じタイルでも発動。対象を1枚作るごとに盤面の合計値を基礎攻撃力に加算。\"},{\"name\":\"恨み\",\"desc\":\"ダメージを受けるたび基礎攻撃力1%上昇。\",\"id\":\"grudge\",\"plus\":\"受けたダメージを基礎攻撃力に加算。\"},{\"name\":\"空腹\",\"desc\":\"与えるダメージを空きマスの数×0.25倍にする。\",\"id\":\"hunger\",\"plus\":\"与ダメージの倍率が空きマスの数×0.4になる。\"},{\"name\":\"ミイラ\",\"desc\":\"与えるダメージ2倍。何組合体しても生成は1ターンに1枚。合体せず、合体可能な組もないときは最小タイルを1枚生成。\",\"id\":\"mummy\",\"plus\":\"移動後、同じ数字を1組自動合体。自動合体だけでも、通常合体と同時でも、生成は合計1枚。自動合体による追加攻撃はない。\"},{\"name\":\"強欲\",\"desc\":\"習得時の最大タイルを超えたタイルを消し、コンボ倍率を1.03倍する。\",\"id\":\"greed\",\"plus\":\"発動時にもう1枚消し、コンボ倍率をさらに1.03倍にする。\"},{\"name\":\"蓄積\",\"desc\":\"攻撃しなかったターン、基礎攻撃力1%上昇。\",\"id\":\"accumulation\",\"plus\":\"攻撃せずに移動するたび、次の攻撃が2倍、3倍、4倍…と強くなる。\"},{\"name\":\"ギャンブラー\",\"desc\":\"与えるダメージを0.1倍から3倍にする。コンボが多いほど高い倍率が出やすくなる\",\"id\":\"gambler\",\"plus\":\"抽選倍率をそれぞれ2乗し、0.01倍・0.25倍・1倍・4倍・9倍に変更。\"},{\"name\":\"色眼鏡\",\"desc\":\"敵から受けるダメージを常に最大HPの二分の一にする（切り上げ）。\",\"id\":\"colored\",\"plus\":\"被ダメージの固定を解除。与ダメージが常に10倍に。\"},{\"name\":\"抽出\",\"desc\":\"通常のタイル生成は2回に1回になるが、出るタイルの値が4倍になる。強欲の基準値も4倍。\",\"id\":\"extraction\",\"plus\":\"タイルが出現するターンの与ダメージが1.5倍に。\"},{\"name\":\"勇者\",\"desc\":\"被ダメージ1.3倍。毎ターンコンボ倍率+0.01。\",\"id\":\"hero\",\"plus\":\"毎ターン、基礎攻撃力が1%上昇。\"}]}\n],$=id=>document.getElementById(id),cards=samples[0].cards,by=id=>cards.find(c=>c.id===id),ids=['n','ms','seed','start','cap','hp','atk'],sels=['ai','late','blue','mode'];\nlet data,groups,worker,url,selected=0;\nconst fixed=x=>x.toFixed(2),pct=(v,n)=>+(v*100/n).toFixed(1)+'%',name=l=>l.map(([id,b])=>by(id).name+(b?'＋':'')).join('・')||'なし';\n$('picks').innerHTML=cards.map(c=>'\u003clabel>'+c.name+'\u003cselect>\u003coption>なし\u003c/option>\u003coption>通常\u003c/option>\u003coption>強化\u003c/option>\u003c/select>\u003c/label>').join('');\nfunction preset(i){\n stopRun();data=samples[i];for(let k of ids)$(k).value=data.cfg[k];for(let k of sels)$(k).selectedIndex=+data.cfg[k]||0;\n $('picks').hidden=true;$('status').textContent='保存済みの検証結果を表示中';draw()\n}\n$('preset').onclick=()=>preset(0);$('real').onclick=()=>preset(1);\n$('mode').onchange=()=>{$('picks').hidden=$('mode').selectedIndex!==1};\nfunction stopRun(){if(worker)worker.terminate();if(url)URL.revokeObjectURL(url);worker=url=null;$('meter').hidden=$('stop').hidden=true;$('go').disabled=false}\n$('stop').onclick=()=>{stopRun();$('status').textContent='計測を中止しました。前の結果を表示しています。'};\n$('setup').onsubmit=e=>{\n e.preventDefault();let cfg={};for(let k of ids)cfg[k]=+$(k).value;for(let k of sels)cfg[k]=$(k).selectedIndex;\n if(cfg.start>=cfg.cap||cfg.late&&(cfg.start!==1||cfg.cap\u003c=5))return alert('終了階は開始階より上にしてください。3F取得は開始1F、終了6F以上で指定してください。');\n let jobs=[[]];\n if(cfg.mode===1){\n let l=Array.from($('picks').querySelectorAll('select'),(s,i)=>[cards[i].id,s.selectedIndex-1]).filter(a=>a[1]>=0);\n if(!l.length||l.length>5)return alert('1～5枚を選んでください。');\n jobs.push(l.map(([id])=>[id,0]),l)\n }else{\n for(let c of cards)jobs.push([[c.id,0]],[[c.id,1]]);\n if(cfg.mode>1)for(let i=0;i\u003c19;i++)for(let j=i+1;j\u003c19;j++)jobs.push([[cards[i].id,cfg.mode-2],[cards[j].id,cfg.mode-2]])\n }\n const fail=m=>{stopRun();$('status').textContent='計測エラー　'+m};\n try{\n url=URL.createObjectURL(new Blob([$('engine').textContent,'\\nonmessage=({data:{cfg,jobs}})=>{for(let l of jobs)postMessage(summarize(cfg,l))}'],{type:'text/javascript'}));\n worker=new Worker(url);let rows=[];worker.onerror=e=>fail(e.message);$('go').disabled=true;$('stop').hidden=$('meter').hidden=false;$('meter').max=jobs.length;\n function progress(){$('meter').value=rows.length;$('status').textContent='計測中　'+rows.length+' / '+jobs.length+' 条件　完了まで前の結果を表示します。'}\n progress();worker.onmessage=e=>{rows.push(e.data);progress();if(rows.length===jobs.length){stopRun();data={cfg,rows};$('status').textContent='計測完了';draw()}};\n worker.postMessage({cfg,jobs})\n }catch(e){fail(e.message)}\n};\nfunction draw(){\n const {cfg:c,rows:r}=data;\n $('summary').textContent=[c.late?'3F取得・5F強化':'開始時装備',c.start+'–'+c.cap+'F','HP '+c.hp,'攻撃 '+c.atk,$('ai').options[c.ai].text,c.ms+'ms',c.blue?'青あり':'報酬なし','シード '+c.seed,r.length+'条件 × '+c.n.toLocaleString()+'回'].join('　/　');\n groups=[];for(let i=1;i\u003cMath.min(39,r.length);i+=2)groups.push({a:r[i],b:r[i+1],label:c.mode===1?'自由編成':by(r[i].load[0][0]).name});\n $('pairs').hidden=c.mode!==1&&!(c.mode>1);\n if(c.mode===1)$('pairs').innerHTML='\u003cb>自由編成\u003c/b>　青は全て通常、橙は指定した編成（＋は強化）\u003cp>'+name(r[2].load)+'\u003c/p>';\n if(c.mode>1){\n let scores=cards.map(()=>[]),h=39;\n cards.forEach((a,i)=>cards.forEach((b,j)=>{if(i\u003cj)scores[i][j]=scores[j][i]=r[h++].mean-r[2*i+c.mode-1].mean-r[2*j+c.mode-1].mean+r[0].mean}));\n $('pairs').innerHTML='\u003ch2>2枚の相性　'+(c.mode===2?'通常':'強化')+'\u003c/h2>\u003cp class=\"sub\">2枚の平均 − 単体A − 単体B ＋ なし（F）。緑は単体の伸びの合計を上回り、紫は下回ります。終了階の天井や早期死亡にも影響されます。\u003c/p>\u003cdiv class=\"scroll\">\u003ctable id=\"matrix\">\u003cthead>\u003ctr>\u003cth>\u003c/th>'+cards.map(c=>'\u003cth>'+c.name+'\u003c/th>').join('')+'\u003c/tr>\u003c/thead>'+cards.map((a,i)=>'\u003ctr>\u003cth>'+a.name+'\u003c/th>'+cards.map((b,j)=>{let x=scores[i][j];return i===j?'\u003ctd>—\u003c/td>':'\u003ctd title=\"'+a.name+' × '+b.name+'\" style=\"background:rgba('+(x>0?'14,175,132':'158,98,204')+','+Math.min(.55,Math.abs(x)/6)+')\">'+x.toFixed(1)+'\u003c/td>'}).join('')+'\u003c/tr>').join('')+'\u003c/table>\u003c/div>'\n }\n selected=0;rank(true)\n}\nfunction rank(reset){\n let k=$('sort').selectedIndex,v=g=>[g.a.mean,g.b.mean,g.b.mean-g.a.mean][k],prev=groups[selected];\n groups.sort((x,y)=>v(y)-v(x));selected=reset?0:groups.indexOf(prev);\n let base=data.rows[0].mean,max=Math.max(base,...groups.flatMap(g=>[g.a.mean,g.b.mean])),width=x=>100*Math.sqrt(x/max)+'%';\n $('scale').textContent='カードなし '+fixed(base)+'F　｜　棒の長さは平方根目盛り（0〜'+fixed(max)+'F）。行を選ぶと詳細を表示。';\n $('ranking').innerHTML='\u003cdiv class=\"row\">\u003cspan>カード\u003c/span>\u003cspan>\u003c/span>\u003cspan>通常\u003c/span>\u003cspan>強化\u003c/span>\u003c/div>'+groups.map((g,i)=>'\u003cbutton class=\"row\" data-i=\"'+i+'\">\u003cspan>'+g.label+'\u003c/span>\u003cspan class=\"tracks\" style=\"--base:'+width(base)+'\">\u003ci style=\"background:#3686c8;width:'+width(g.a.mean)+'\">\u003c/i>\u003ci style=\"background:#e59038;width:'+width(g.b.mean)+'\">\u003c/i>\u003c/span>\u003cspan class=\"a\">'+fixed(g.a.mean)+'\u003c/span>\u003cspan class=\"b\">'+fixed(g.b.mean)+'\u003c/span>\u003c/button>').join('');\n $('focus').innerHTML=groups.map(g=>'\u003coption>'+g.label+'\u003c/option>').join('');detail(selected)\n}\n$('ranking').onclick=e=>{let b=e.target.closest('button');if(b){detail(+b.dataset.i);if(innerWidth\u003c=820)$('side').scrollIntoView()}};\n$('sort').onchange=()=>rank(false);$('focus').onchange=()=>detail($('focus').selectedIndex);\nfunction detail(i){\n selected=i;$('focus').selectedIndex=i;document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));\n let g=groups[i],r=[data.rows[0],g.a,g.b],n=data.cfg.n,c=by(g.a.load[0][0]),custom=data.cfg.mode===1;\n $('title').textContent=g.label;\n $('effect').innerHTML=(custom?'指定編成　'+name(g.b.load):c.desc+'\u003cbr>強化　'+c.plus)+'\u003cbr>\u003cb>平均の差　'+(g.b.mean>=g.a.mean?'+':'')+fixed(g.b.mean-g.a.mean)+'F\u003c/b>';\n let lo=data.cfg.start,hi=Math.max(lo+1,...r.map(a=>a.max)),X=f=>40+338*(f-lo)/(hi-lo),Y=y=>165-145*y;\n let svg='\u003csvg viewBox=\"0 0 400 200\" role=\"img\" aria-label=\"各階への到達率\" font-size=\"11\" fill=\"#526881\">';\n for(let y of [0,.25,.5,.75,1])svg+='\u003cpath stroke=\"#dde5eb\" d=\"M40 '+Y(y)+'h338\"/>\u003ctext x=\"2\" y=\"'+(Y(y)+4)+'\">'+y*100+'%\u003c/text>';\n for(let f of new Set(Array.from({length:6},(_,i)=>Math.round(lo+(hi-lo)*i/5))))svg+='\u003ctext text-anchor=\"middle\" x=\"'+X(f)+'\" y=\"186\">'+f+'F\u003c/text>';\n r.forEach((a,k)=>{let v=n,d='M40 20';for(let f=lo+1;f\u003c=hi;f++){v-=a.hist[f-1]||0;d+=' H'+X(f)+' V'+Y(v/n)}svg+='\u003cpath d=\"'+d+'\" fill=\"none\" stroke=\"'+['#7c8796','#2071b5','#df8526'][k]+'\" stroke-width=\"2.5\" '+(k===2?'stroke-dasharray=\"6 3\"':'')+'/>'});\n $('chart').innerHTML=svg+'\u003c/svg>';\n let metrics={'平均階':a=>fixed(a.mean),'中央値':a=>a.median,'最高階':a=>a.max,'平均ダメージ':a=>Math.round(a.damage).toLocaleString(),'平均コンボ':a=>fixed(a.combo),'HP切れ':a=>pct(a.hp,n),'手詰まり':a=>pct(a.board,n),'終了階到達':a=>pct(a.cap,n),'その他打切':a=>pct(a.limit,n)};\n $('stats').innerHTML='\u003ctable>\u003ctr>\u003cth>指標\u003c/th>\u003cth>なし\u003c/th>\u003cth class=\"a\">通常\u003c/th>\u003cth class=\"b\">'+(custom?'指定':'強化')+'\u003c/th>\u003c/tr>'+Object.entries(metrics).map(([k,fn])=>'\u003ctr>\u003ctd>'+k+'\u003c/td>'+r.map(a=>'\u003ctd>'+fn(a)+'\u003c/td>').join('')+'\u003c/tr>').join('')+'\u003c/table>'\n}\n$('csv').onclick=()=>{\n const {cfg:c,rows}=data;\n let lines=[['カード（＋は強化）','平均階','中央値','最高階','平均ダメージ','平均コンボ','HP切れ数','手詰まり数','終了階到達数','その他打切数','試行数','AI段階','操作ms','シード','開始階','終了階','HP','攻撃','取得時期','青報酬',...Array.from({length:c.cap-c.start+1},(_,i)=>(i+c.start)+'F到達率')]];\n for(let a of rows){let n=c.n;lines.push([name(a.load),a.mean,a.median,a.max,a.damage,a.combo,a.hp,a.board,a.cap,a.limit,c.n,c.ai,c.ms,c.seed,c.start,c.cap,c.hp,c.atk,c.late?'3F・5F':'初期',+c.blue,...Array.from({length:c.cap-c.start+1},(_,i)=>{let v=n/c.n;n-=a.hist[i+c.start]||0;return v})])}\n let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\\ufeff'+lines.map(l=>l.join(',')).join('\\r\\n')],{type:'text/csv'}));link.download='card_lab_v58.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)\n};\npreset(0)\n\u003c/script>\u003c/html>\n"}
+$('classic').onclick=()=>tab(true);$('home').onclick=()=>tab(false);
+
+</script></html>
